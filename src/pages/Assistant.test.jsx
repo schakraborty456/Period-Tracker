@@ -281,7 +281,9 @@ describe('Assistant Page Flow Tests (Task 6.5a)', () => {
     expect(callOrder).toEqual(['reserve', 'ai']);
     // Verify standard disclaimer attached
     expect(
-      screen.getByText(/General information, not medical advice. Consult a healthcare provider/i)
+      screen.getByText(
+        /If you experience severe pain, heavy bleeding, or concerning symptoms/i
+      )
     ).toBeTruthy();
   });
 
@@ -450,6 +452,112 @@ describe('Assistant Page Flow Tests (Task 6.5a)', () => {
     await waitFor(() => {
       expect(screen.queryByText('How does sleep affect cramps?')).toBeNull();
       expect(screen.getByText(/How can I support you today\?/i)).toBeTruthy();
+    });
+  });
+
+  // Flow 9: Suggested questions chips (Task 6.5b)
+  it('9. Suggested questions: renders phase-tailored chips on welcome card and tapping one submits the question', async () => {
+    mockAskAssistant.mockResolvedValueOnce('Gentle movements and warmth may ease period cramps.');
+
+    render(
+      <MemoryRouter>
+        <Assistant />
+      </MemoryRouter>
+    );
+
+    // Should display suggested questions section
+    await waitFor(() => {
+      expect(screen.getByText(/Suggested for your/i)).toBeTruthy();
+    });
+
+    // Find a suggested question chip (matching user's luteal phase)
+    const chip = screen.getByRole('button', {
+      name: /Healthy ways to manage premenstrual sugar cravings\?/i,
+    });
+    expect(chip).toBeTruthy();
+
+    // Click the suggested chip
+    fireEvent.click(chip);
+
+    // Should trigger reservation, call askAssistant, and display answer
+    await waitFor(() => {
+      expect(mockReserveAiQuestion).toHaveBeenCalled();
+      expect(mockAskAssistant).toHaveBeenCalledWith(
+        expect.objectContaining({
+          question: 'Healthy ways to manage premenstrual sugar cravings?',
+        })
+      );
+      expect(
+        screen.getByText('Gentle movements and warmth may ease period cramps.')
+      ).toBeTruthy();
+    });
+  });
+
+  // Flow 10: Rich Markdown link rendering in AI answers (Task 6.5b)
+  it('10. Markdown links: renders internal [Condition](/conditions/:id) as clickable React Router Link', async () => {
+    mockAskAssistant.mockResolvedValueOnce(
+      'To understand your symptoms better, read our guide on [Period Cramps (Dysmenorrhea)](/conditions/dysmenorrhea). Remember to **drink warm water**.'
+    );
+
+    render(
+      <MemoryRouter>
+        <Assistant />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/Ask about your cycle/i)).toBeTruthy();
+    });
+
+    const input = screen.getByPlaceholderText(/Ask about your cycle/i);
+    const sendButton = screen.getByRole('button', { name: /send question/i });
+
+    fireEvent.change(input, { target: { value: 'Tell me about cramps' } });
+    fireEvent.click(sendButton);
+
+    // Verify condition link is rendered as a clickable link pointing to /conditions/dysmenorrhea
+    await waitFor(() => {
+      const conditionLink = screen.getByRole('link', {
+        name: /Period Cramps \(Dysmenorrhea\)/i,
+      });
+      expect(conditionLink).toBeTruthy();
+      expect(conditionLink.getAttribute('href')).toBe('/conditions/dysmenorrhea');
+
+      // Verify bold text
+      const boldText = screen.getByText('drink warm water');
+      expect(boldText.tagName.toLowerCase()).toBe('strong');
+
+      // Verify persistent disclaimer banner under response
+      expect(
+        screen.getByText(
+          /General information, not medical advice\. If you experience severe pain/i
+        )
+      ).toBeTruthy();
+    });
+  });
+
+  // Flow 11: Suggestions bar when conversation has messages (Task 6.5b)
+  it('11. Suggestions bar: renders quick suggestion chips above input when chat has messages', async () => {
+    render(
+      <MemoryRouter>
+        <Assistant />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/Ask about your cycle/i)).toBeTruthy();
+    });
+
+    const input = screen.getByPlaceholderText(/Ask about your cycle/i);
+    const sendButton = screen.getByRole('button', { name: /send question/i });
+
+    fireEvent.change(input, { target: { value: 'Why do cycles change?' } });
+    fireEvent.click(sendButton);
+
+    await waitFor(() => {
+      expect(screen.getByText('Why do cycles change?')).toBeTruthy();
+      // Suggestions bar should appear
+      expect(screen.getByText(/💡 Suggestions:/i)).toBeTruthy();
     });
   });
 });

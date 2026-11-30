@@ -27,6 +27,8 @@ import {
   MAX_HISTORY_TURNS,
 } from '../services/ai';
 import AiConsentModal from '../components/AiConsentModal';
+import AiMessageRenderer from '../components/AiMessageRenderer';
+import { getSuggestedQuestions } from '../data/suggestedQuestions';
 import Button from '../components/Button';
 import Card from '../components/Card';
 
@@ -110,22 +112,26 @@ export default function Assistant() {
     loadAssistantData();
   }, [currentUser]);
 
+  // Derive user's current cycle phase for tailored suggested questions & context
+  const cycleLengths = getCycleLengthsFromPeriods(periods);
+  const cycleInfo =
+    periods[0]?.startDate && profile
+      ? calculateCycleSummary(
+          periods[0].startDate,
+          {
+            cycleLength: profile.avgCycleLength,
+            cycleHistory:
+              cycleLengths.length > 0 ? cycleLengths : [profile.avgCycleLength],
+          },
+          profile.avgPeriodLength
+        )
+      : null;
+
+  const currentPhase = cycleInfo?.currentPhase || profile?.currentPhase || null;
+  const suggestedQuestions = getSuggestedQuestions(currentPhase);
+
   // Build cycle context using existing calculations (mirrors Dashboard and Insights)
   function buildCurrentContext() {
-    const cycleLengths = getCycleLengthsFromPeriods(periods);
-    const cycleInfo =
-      periods[0]?.startDate && profile
-        ? calculateCycleSummary(
-            periods[0].startDate,
-            {
-              cycleLength: profile.avgCycleLength,
-              cycleHistory:
-                cycleLengths.length > 0 ? cycleLengths : [profile.avgCycleLength],
-            },
-            profile.avgPeriodLength
-          )
-        : null;
-
     const screening = evaluateRiskFlags({
       periods,
       dailyLogs,
@@ -237,13 +243,14 @@ export default function Assistant() {
     }
   }
 
-  // Handle form submission with exact 7-step sequence
-  async function handleSubmit(e) {
+  // Handle form submission with exact 7-step sequence (supports direct question override from chips)
+  async function handleSubmit(e, overrideText = null) {
     if (e) e.preventDefault();
     if (!currentUser || isSending) return;
 
+    const raw = typeof overrideText === 'string' ? overrideText : input;
     // Step (1): Trim question and enforce MAX_QUESTION_CHARS
-    const trimmed = (input || '').trim();
+    const trimmed = (raw || '').trim();
     if (!trimmed) return;
     if (trimmed.length > MAX_QUESTION_CHARS) {
       setLastError({
@@ -288,6 +295,13 @@ export default function Assistant() {
     // Steps (4)-(7): Continue with send
     setInput('');
     await executeSend(trimmed);
+  }
+
+  // Quick-tap handler for suggested question chips
+  function handleSelectSuggestedQuestion(questionText) {
+    if (isSending || !questionText) return;
+    setInput(questionText);
+    handleSubmit(null, questionText);
   }
 
   // Consent modal handlers
@@ -403,11 +417,11 @@ export default function Assistant() {
         role="log"
       >
         {messages.length === 0 ? (
-          <div className="text-center py-8 space-y-4 max-w-sm mx-auto">
+          <div className="text-center py-6 space-y-4 max-w-sm mx-auto">
             <div className="w-14 h-14 bg-primary-soft text-primary rounded-2xl flex items-center justify-center mx-auto text-3xl shadow-xs">
               🌸
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <h2 className="text-base font-bold font-heading text-textMain">
                 How can I support you today?
               </h2>
@@ -415,6 +429,44 @@ export default function Assistant() {
                 Ask about cycle phases, nutrition tips, comfort care, or how you
                 are feeling.
               </p>
+            </div>
+
+            {/* Phase-tailored Suggested Questions (Task 6.5b) */}
+            <div className="space-y-2 pt-1 text-left">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-bold font-heading text-textMain flex items-center gap-1.5">
+                  <span aria-hidden="true">💡</span>
+                  <span>
+                    Suggested for your {currentPhase ? `${currentPhase} phase` : 'cycle'}
+                  </span>
+                </span>
+                <span className="text-[10px] text-textMuted">Tap to ask</span>
+              </div>
+              <div className="grid grid-cols-1 gap-2">
+                {suggestedQuestions.map((q) => (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => handleSelectSuggestedQuestion(q.text)}
+                    disabled={isSending}
+                    className="p-3 text-left rounded-xl bg-surface hover:bg-pink-50/70 border border-pink-100 hover:border-pink-300 text-textMain text-xs font-medium transition-all shadow-2xs hover:shadow-xs flex items-center gap-2.5 min-h-[44px] group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                  >
+                    <span
+                      className="text-base shrink-0 group-hover:scale-110 transition-transform"
+                      aria-hidden="true"
+                    >
+                      {q.icon}
+                    </span>
+                    <span className="flex-1 leading-snug">{q.text}</span>
+                    <span
+                      className="text-primary text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-hidden="true"
+                    >
+                      →
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
 
             <Card className="text-left p-3.5 space-y-2 border border-pink-100 bg-surface/80">
@@ -446,7 +498,7 @@ export default function Assistant() {
                     <span aria-hidden="true">⚠️</span>
                     <span>Medical Care Recommended</span>
                   </div>
-                  <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>
+                  <AiMessageRenderer content={msg.text} />
                   {msg.conditionId && (
                     <div className="pt-1.5 border-t border-amber-200/60">
                       <Link
@@ -464,10 +516,16 @@ export default function Assistant() {
                     <span aria-hidden="true">🌸</span>
                     <span>Assistant Guide</span>
                   </div>
-                  <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>
-                  <div className="pt-2 border-t border-pink-100 text-[10px] text-textMuted leading-tight">
-                    General information, not medical advice. Consult a healthcare
-                    provider for medical concerns.
+                  <AiMessageRenderer content={msg.text} />
+                  <div className="pt-2 border-t border-pink-100/80 flex items-start gap-1.5 text-[10px] text-textMuted leading-normal">
+                    <span aria-hidden="true" className="shrink-0 mt-0.5">
+                      ℹ️
+                    </span>
+                    <span>
+                      General information, not medical advice. If you experience
+                      severe pain, heavy bleeding, or concerning symptoms, please
+                      consult a healthcare provider.
+                    </span>
                   </div>
                 </div>
               )}
@@ -521,7 +579,28 @@ export default function Assistant() {
       </main>
 
       {/* Input Bar */}
-      <footer className="sticky bottom-0 bg-surface/95 backdrop-blur-xs border-t border-pink-100 p-3">
+      <footer className="sticky bottom-0 bg-surface/95 backdrop-blur-xs border-t border-pink-100 p-3 space-y-2">
+        {/* Quick Question Chips (horizontal scroll when messages exist) */}
+        {messages.length > 0 && (
+          <div className="max-w-2xl mx-auto overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1 flex items-center gap-2">
+            <span className="text-[11px] text-textMuted shrink-0 font-medium pl-0.5">
+              💡 Suggestions:
+            </span>
+            {suggestedQuestions.map((q) => (
+              <button
+                key={q.id}
+                type="button"
+                onClick={() => handleSelectSuggestedQuestion(q.text)}
+                disabled={isSending}
+                className="shrink-0 min-h-[36px] px-3 py-1.5 rounded-full bg-pink-50/80 hover:bg-pink-100/90 border border-pink-200/60 text-textMain text-[11px] font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span aria-hidden="true">{q.icon}</span>
+                <span className="truncate max-w-[220px]">{q.text}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-2">
           <div className="flex items-end gap-2">
             <div className="flex-1 relative">
