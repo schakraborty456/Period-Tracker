@@ -17,6 +17,7 @@ import ConditionDetail from './ConditionDetail';
 import DoctorReport from './DoctorReport';
 import Settings from './Settings';
 import Privacy from './Privacy';
+import Assistant from './Assistant';
 
 import { getAllConditions, CONDITIONS_DISCLAIMER } from '../data/conditions';
 
@@ -24,6 +25,9 @@ import { getAllConditions, CONDITIONS_DISCLAIMER } from '../data/conditions';
 beforeAll(() => {
   window.scrollTo = vi.fn();
   window.print = vi.fn();
+  if (typeof window !== 'undefined' && window.HTMLElement) {
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
+  }
   window.matchMedia =
     window.matchMedia ||
     function () {
@@ -129,6 +133,22 @@ vi.mock('../services/firestore', () => ({
     cycleLength: 28,
     newAvgCycleLength: 28,
   }),
+  getAiUsageToday: vi.fn(async () => ({ count: 0, limit: 50, remaining: 50 })),
+  reserveAiQuestion: vi.fn(async () => ({ allowed: true, used: 1, remaining: 49 })),
+  updateAiConsent: vi.fn().mockResolvedValue(true),
+  AI_DAILY_LIMIT: 50,
+  AI_LIMIT_REACHED_MESSAGE: "You have reached today's question limit. Please come back tomorrow.",
+  AI_USAGE_ERROR_MESSAGE: 'Unable to verify your daily question limit. Please check your connection and try again.',
+  getRemainingQuestionsMessage: vi.fn((r) => `${r} questions remaining today.`),
+}));
+
+vi.mock('../services/ai', () => ({
+  askAssistant: vi.fn().mockResolvedValue('Mock assistant answer.'),
+  MAX_QUESTION_CHARS: 600,
+  MAX_HISTORY_TURNS: 6,
+  AI_MODEL_NAME: 'gemini-2.5-flash',
+  normalizeAIError: vi.fn((err) => err),
+  sanitizeContext: vi.fn((c) => c),
 }));
 
 // Test Datasets
@@ -394,6 +414,19 @@ describe('Page Render Smoke Tests (Preventing runtime crashes)', () => {
         screen.getByRole('heading', { level: 1, name: /privacy policy & data security/i })
       ).toBeDefined();
     });
+
+    it('renders Assistant without throwing and shows its main heading', async () => {
+      render(
+        <MemoryRouter initialEntries={['/assistant']}>
+          <Assistant />
+        </MemoryRouter>
+      );
+      await waitFor(() => {
+        expect(
+          screen.getByRole('heading', { level: 1, name: /ai assistant/i })
+        ).toBeDefined();
+      });
+    });
   });
 
   // ----------------------------------------------------
@@ -503,6 +536,21 @@ describe('Page Render Smoke Tests (Preventing runtime crashes)', () => {
         ).toBeDefined();
       });
     });
+
+    it('renders Assistant with empty data without crashing', async () => {
+      expect(() => {
+        render(
+          <MemoryRouter initialEntries={['/assistant']}>
+            <Assistant />
+          </MemoryRouter>
+        );
+      }).not.toThrow();
+      await waitFor(() => {
+        expect(
+          screen.getByRole('heading', { level: 1, name: /ai assistant/i })
+        ).toBeDefined();
+      });
+    });
   });
 
   // ----------------------------------------------------
@@ -609,6 +657,21 @@ describe('Page Render Smoke Tests (Preventing runtime crashes)', () => {
       await waitFor(() => {
         expect(
           screen.getByRole('heading', { level: 1, name: /settings & privacy/i })
+        ).toBeDefined();
+      });
+    });
+
+    it('renders Assistant with partial data without crashing', async () => {
+      expect(() => {
+        render(
+          <MemoryRouter initialEntries={['/assistant']}>
+            <Assistant />
+          </MemoryRouter>
+        );
+      }).not.toThrow();
+      await waitFor(() => {
+        expect(
+          screen.getByRole('heading', { level: 1, name: /ai assistant/i })
         ).toBeDefined();
       });
     });

@@ -519,7 +519,7 @@ export default function Dashboard() {
                 Conditions Library
               </h4>
               <p className="text-[11px] text-textMuted leading-normal">
-                8 evidence-informed guides on PCOS, cramps, flow & hormones
+                Evidence-informed guides on PCOS, cramps, flow & hormones
               </p>
             </div>
           </div>
@@ -528,6 +528,30 @@ export default function Dashboard() {
             className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-primary hover:bg-pink-50 transition-colors flex items-center shrink-0 border border-pink-200/70 bg-white shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span>Explore →</span>
+          </Link>
+        </Card>
+
+        {/* AI Assistant Entry Card (Task 6.5a) */}
+        <Card className="p-3.5 border border-pink-100 bg-surface flex items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center text-lg shrink-0">
+              🌸
+            </div>
+            <div>
+              <h4 className="text-xs font-bold font-heading text-textMain">
+                Ask the Assistant
+              </h4>
+              <p className="text-[11px] text-textMuted leading-normal">
+                Friendly information guide for cycle, nutrition & self-care
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/assistant"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold text-primary hover:bg-pink-50 transition-colors flex items-center shrink-0 border border-pink-200/70 bg-white shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Open AI Assistant"
+          >
+            <span>Ask →</span>
           </Link>
         </Card>
 

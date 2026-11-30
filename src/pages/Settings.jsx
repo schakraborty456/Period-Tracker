@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { getUserProfile, saveUserProfile, deleteUserAllData } from '../services/firestore';
+import {
+  getUserProfile,
+  saveUserProfile,
+  deleteUserAllData,
+  updateAiConsent,
+} from '../services/firestore';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Card from '../components/Card';
@@ -97,6 +102,8 @@ export default function Settings() {
         aiConsent,
         riskConsent,
       });
+
+      await updateAiConsent(currentUser.uid, aiConsent);
 
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
@@ -339,7 +346,17 @@ export default function Settings() {
                 <input
                   type="checkbox"
                   checked={aiConsent}
-                  onChange={(e) => setAiConsent(e.target.checked)}
+                  onChange={async (e) => {
+                    const nextVal = e.target.checked;
+                    setAiConsent(nextVal);
+                    if (currentUser?.uid) {
+                      try {
+                        await updateAiConsent(currentUser.uid, nextVal);
+                      } catch (err) {
+                        console.error('Failed to update AI consent:', err);
+                      }
+                    }
+                  }}
                   className="mt-0.5 w-4 h-4 rounded text-primary focus:ring-primary accent-primary cursor-pointer"
                 />
                 <div className="text-xs space-y-0.5">

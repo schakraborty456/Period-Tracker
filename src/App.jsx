@@ -11,6 +11,7 @@ import Workouts from './pages/Workouts';
 import DoctorReport from './pages/DoctorReport';
 import Conditions from './pages/Conditions';
 import ConditionDetail from './pages/ConditionDetail';
+import Assistant from './pages/Assistant';
 import Settings from './pages/Settings';
 import Privacy from './pages/Privacy';
 import Login from './pages/Login';
@@ -125,6 +126,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ConditionDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/assistant"
+            element={
+              <ProtectedRoute>
+                <Assistant />
               </ProtectedRoute>
             }
           />
