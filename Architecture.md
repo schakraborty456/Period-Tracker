@@ -190,6 +190,20 @@ Defined in `src/data/conditions.js` as an array of static, expert-reviewable edu
 - **Workouts Integration**: Routine viewer displays *"Related Condition: Period Cramps (Dysmenorrhea)"* linking directly to `/conditions/dysmenorrhea`.
 - **AI Assistant Integration (V2)**: The AI prompt context is seeded with condition summaries so the Gemini assistant can cite verified library pages (`/conditions/:id`) when responding to questions, maintaining consistency and avoiding misinformation.
 
+## 5.3 Reminders, Countdowns & Doctor Visit Calendar Integration (Task 6.6)
+Operates with **zero paid or server-side services** (push & email notifications are strictly out of scope on the free Spark plan).
+- **In-App Cycle Phase Countdowns (`calculatePhaseCountdowns`)**:
+  Pure calculation engine in `src/utils/cycleCalculator.js` returning active phase, days until the next phase, and preparation tips (`PHASE_REMINDER_TIPS`) across all 4 cycle phases (Menstrual, Follicular, Ovulation, Luteal) and late states.
+- **Phase Countdown Card (`src/components/PhaseCountdownCard.jsx`)**:
+  Integrated directly on the Dashboard. Features a hero upcoming countdown, care advice tip, 4-phase progress timeline with status badges (Active Now, In Xd, Completed ✓), and deep links to phase-specific nutrition guides (`/tips?phase=...`) and the AI assistant (`/assistant`).
+- **Late Period Guidance (`src/components/LatePeriodCard.jsx`)**:
+  Provides non-alarmist, reassuring guidance when the current date exceeds the predicted next period date, with quick logging actions for new period start dates or spotting symptoms.
+- **Doctor Visit Calendar Integration (`src/utils/calendarHelpers.js`)**:
+  Provides two universal export paths without requiring backend servers:
+  1. **Google Calendar URL (`getGoogleCalendarUrl`)**: Direct template URL to add the appointment with prefilled title, date, time window, clinic location, and preparation notes.
+  2. **iCalendar Download (`generateIcsContent`, `getIcsDataUri`)**: RFC 5545 compliant `.ics` calendar file generated client-side and downloaded as a data URI for Apple Calendar, Outlook, and other standard calendar clients.
+  Integrated into `UpcomingDoctorVisitCard.jsx` and `DoctorVisitModal.jsx`.
+
 ## 6. AI Flow & Architecture (Version 2 - Task 6.3 onward)
 
 > [!IMPORTANT]

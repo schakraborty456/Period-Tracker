@@ -26,6 +26,7 @@ import DisclaimerBanner from '../components/DisclaimerBanner';
 import RecentLogsCard from '../components/RecentLogsCard';
 import RedFlagEscalationCard from '../components/RedFlagEscalationCard';
 import UpcomingDoctorVisitCard from '../components/UpcomingDoctorVisitCard';
+import PhaseCountdownCard from '../components/PhaseCountdownCard';
 import DoctorVisitModal from '../components/DoctorVisitModal';
 
 export default function Dashboard() {
@@ -336,6 +337,16 @@ export default function Dashboard() {
                   </p>
                 </div>
               </div>
+            )}
+
+            {/* IN-APP CYCLE PHASE COUNTDOWN & REMINDER CARD (Task 6.6) */}
+            {cycleSummary && (
+              <PhaseCountdownCard
+                cycleSummary={cycleSummary}
+                lastPeriodStartDate={periods[0]?.startDate}
+                cycleLength={profile.avgCycleLength}
+                periodLength={profile.avgPeriodLength}
+              />
             )}
 
             {/* TODAY'S NUTRITION & SELF-CARE GUIDE (Task 3.3) */}

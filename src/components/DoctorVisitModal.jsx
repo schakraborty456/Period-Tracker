@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { saveDoctorVisit } from '../services/firestore';
 import { formatLocalDate } from '../utils/dateHelpers';
+import { getGoogleCalendarUrl, getIcsDataUri } from '../utils/calendarHelpers';
 import Button from './Button';
 import Input from './Input';
 import Card from './Card';
@@ -82,17 +83,14 @@ export default function DoctorVisitModal({
     }
   }
 
-  // Google Calendar helper URL
-  function getGoogleCalendarUrl() {
-    if (!date) return '#';
-    const cleanDate = date.replace(/-/g, '');
-    const title = encodeURIComponent(`Doctor Appointment: ${doctorName || 'Gynecologist'}`);
-    const details = encodeURIComponent(
-      `${reason}\n\nNotes: ${notes}\n\nGenerated via Antigravity Period Tracker.`
-    );
-    const location = encodeURIComponent(clinic || '');
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${cleanDate}T090000Z/${cleanDate}T100000Z&details=${details}&location=${location}`;
-  }
+  const currentVisitData = {
+    date,
+    time,
+    doctorName,
+    clinic,
+    reason,
+    notes,
+  };
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
@@ -234,15 +232,28 @@ export default function DoctorVisitModal({
             </Button>
 
             {date && (
-              <a
-                href={getGoogleCalendarUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 px-3 rounded-xl border border-pink-200 text-xs font-semibold text-primary hover:bg-pink-50 transition-colors flex items-center justify-center gap-1.5 min-h-[44px]"
-              >
-                <span>📅</span>
-                <span>Sync with Google Calendar</span>
-              </a>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={getGoogleCalendarUrl(currentVisitData)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2.5 px-2 rounded-xl border border-pink-200 text-xs font-semibold text-primary hover:bg-pink-50 transition-colors flex items-center justify-center gap-1 min-h-[44px]"
+                  aria-label="Add to Google Calendar"
+                >
+                  <span>📅</span>
+                  <span className="truncate">Google Cal</span>
+                </a>
+
+                <a
+                  href={getIcsDataUri(currentVisitData)}
+                  download={`doctor-visit-${date}.ics`}
+                  className="w-full py-2.5 px-2 rounded-xl border border-pink-200 text-xs font-semibold text-primary hover:bg-pink-50 transition-colors flex items-center justify-center gap-1 min-h-[44px]"
+                  aria-label="Download .ics Calendar File"
+                >
+                  <span>📥</span>
+                  <span className="truncate">Download .ics</span>
+                </a>
+              </div>
             )}
 
             <Button

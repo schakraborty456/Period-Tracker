@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { getDaysDifference, formatLocalDate } from '../utils/dateHelpers';
+import { getGoogleCalendarUrl, getIcsDataUri } from '../utils/calendarHelpers';
 import Button from './Button';
 import Card from './Card';
 
@@ -90,6 +91,35 @@ export default function UpcomingDoctorVisitCard({
           <span className="text-primary font-bold">✓</span>
           <span>Doctor Report prepared with cycle metrics &amp; pain scores</span>
         </p>
+      </div>
+
+      {/* Calendar Integration Actions (Task 6.6) */}
+      <div className="space-y-1.5 pt-0.5">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-textMuted block">
+          Calendar Sync &amp; Reminders:
+        </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <a
+            href={getGoogleCalendarUrl(visit)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] px-3 py-2 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-purple-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Add appointment to Google Calendar"
+          >
+            <span>📅</span>
+            <span>Google Calendar</span>
+          </a>
+
+          <a
+            href={getIcsDataUri(visit)}
+            download={`doctor-visit-${visit.date || 'appointment'}.ics`}
+            className="min-h-[44px] px-3 py-2 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-purple-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Download iCalendar .ics file"
+          >
+            <span>📥</span>
+            <span>Download .ics</span>
+          </a>
+        </div>
       </div>
 
       {/* Action Buttons */}

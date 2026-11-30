@@ -427,3 +427,241 @@ export function calculateCycleSummary(
     cycleVariation: irregularStatus.variation,
   };
 }
+
+export const PHASE_REMINDER_TIPS = {
+  menstrual:
+    'Rest, stay warm, and have iron-rich foods like lentils (dal), spinach (shak), or jaggery (gur) ready to replenish your body.',
+  follicular:
+    'Estrogen and energy rise. A great time for fresh produce, light movement, and new active projects.',
+  ovulation:
+    'Peak energy and fertility. Stay well-hydrated, enjoy antioxidant-rich foods, and listen to natural body cues.',
+  luteal:
+    'Progesterone peaks. Focus on warm comforting meals, magnesium-rich foods (nuts, bananas), and restorative sleep.',
+  nextPeriod:
+    'Your next period is approaching. Stock up on period supplies, drink warm water, and prioritize gentle rest.',
+  late:
+    'Cycles naturally fluctuate with stress, travel, or sleep changes. Take a gentle pause and log symptoms if you notice spotting.',
+};
+
+/**
+ * Calculates in-app cycle phase countdowns and preparation reminders (Task 6.6).
+ *
+ * @param {object} params
+ * @param {string|Date} params.lastPeriodStartDate
+ * @param {number} [params.cycleLength=28]
+ * @param {number} [params.periodLength=5]
+ * @param {string|Date} [params.targetDate=new Date()]
+ * @param {object} [params.cycleSummary] Optional pre-calculated cycle summary
+ * @returns {object|null} Phase countdown and reminder data
+ */
+export function calculatePhaseCountdowns({
+  lastPeriodStartDate,
+  cycleLength = 28,
+  periodLength = 5,
+  targetDate = new Date(),
+  cycleSummary = null,
+} = {}) {
+  if (!lastPeriodStartDate) return null;
+
+  const summary =
+    cycleSummary ||
+    calculateCycleSummary(
+      lastPeriodStartDate,
+      cycleLength,
+      periodLength,
+      targetDate
+    );
+
+  const cycle = summary.effectiveCycleLength || Number(cycleLength) || 28;
+  const pLength = Math.max(1, Number(periodLength) || 5);
+  const targetDateStr = formatLocalDate(targetDate);
+  const nextPeriodDate = summary.nextPeriodDate;
+
+  // Phase boundaries matching getCurrentPhase & Dashboard calculations
+  const ovulationDay = Math.max(pLength + 2, cycle + 1 - 14);
+  const ovStart = Math.max(pLength + 1, ovulationDay - 1);
+  const ovEnd = Math.min(cycle, ovulationDay + 1);
+
+  // 1. Menstrual phase: Day 1 to pLength
+  const menstrualStart = formatLocalDate(lastPeriodStartDate);
+  const menstrualEnd = formatLocalDate(
+    addLocalDays(lastPeriodStartDate, pLength - 1)
+  );
+
+  // 2. Follicular phase: Day pLength + 1 to ovStart - 1
+  const follicularStart = formatLocalDate(
+    addLocalDays(lastPeriodStartDate, pLength)
+  );
+  const follicularEndCalc = formatLocalDate(
+    addLocalDays(lastPeriodStartDate, Math.max(pLength, ovStart - 2))
+  );
+  const follicularEnd =
+    follicularEndCalc < follicularStart ? follicularStart : follicularEndCalc;
+
+  // 3. Ovulation window: Day ovStart to ovEnd
+  const ovulationStart = formatLocalDate(
+    addLocalDays(lastPeriodStartDate, ovStart - 1)
+  );
+  const ovulationEnd = formatLocalDate(
+    addLocalDays(lastPeriodStartDate, ovEnd - 1)
+  );
+
+  // 4. Luteal phase: Day ovEnd + 1 to day before next period
+  const lutealStart = formatLocalDate(addLocalDays(lastPeriodStartDate, ovEnd));
+  const lutealEnd = formatLocalDate(subLocalDays(nextPeriodDate, 1));
+
+  function getPhaseStatus(startDate, endDate) {
+    if (targetDateStr < startDate) {
+      const days = getDaysDifference(startDate, targetDateStr);
+      return { status: 'upcoming', daysUntil: days };
+    }
+    if (targetDateStr >= startDate && targetDateStr <= endDate) {
+      const remaining = getDaysDifference(endDate, targetDateStr);
+      return { status: 'active', daysUntil: 0, daysRemaining: remaining };
+    }
+    const daysAgo = getDaysDifference(targetDateStr, endDate);
+    return { status: 'completed', daysUntil: -daysAgo };
+  }
+
+  const mStatus = getPhaseStatus(menstrualStart, menstrualEnd);
+  const fStatus = getPhaseStatus(follicularStart, follicularEnd);
+  const oStatus = getPhaseStatus(ovulationStart, ovulationEnd);
+  const lStatus = getPhaseStatus(lutealStart, lutealEnd);
+
+  const phases = [
+    {
+      phase: 'menstrual',
+      name: 'Menstrual Phase',
+      icon: '🩸',
+      startDate: menstrualStart,
+      endDate: menstrualEnd,
+      status: mStatus.status,
+      daysUntil: mStatus.daysUntil,
+      daysRemaining: mStatus.daysRemaining,
+      tip: PHASE_REMINDER_TIPS.menstrual,
+    },
+    {
+      phase: 'follicular',
+      name: 'Follicular Phase',
+      icon: '🌱',
+      startDate: follicularStart,
+      endDate: follicularEnd,
+      status: fStatus.status,
+      daysUntil: fStatus.daysUntil,
+      daysRemaining: fStatus.daysRemaining,
+      tip: PHASE_REMINDER_TIPS.follicular,
+    },
+    {
+      phase: 'ovulation',
+      name: 'Ovulation Window',
+      icon: '✨',
+      startDate: ovulationStart,
+      endDate: ovulationEnd,
+      status: oStatus.status,
+      daysUntil: oStatus.daysUntil,
+      daysRemaining: oStatus.daysRemaining,
+      tip: PHASE_REMINDER_TIPS.ovulation,
+    },
+    {
+      phase: 'luteal',
+      name: 'Luteal Phase',
+      icon: '🌙',
+      startDate: lutealStart,
+      endDate: lutealEnd,
+      status: lStatus.status,
+      daysUntil: lStatus.daysUntil,
+      daysRemaining: lStatus.daysRemaining,
+      tip: PHASE_REMINDER_TIPS.luteal,
+    },
+  ];
+
+  // Determine active phase
+  const activePhase = summary.isLate
+    ? {
+        phase: 'late',
+        name: 'Late Period',
+        icon: '⏳',
+        status: 'active',
+        daysUntil: 0,
+        tip: PHASE_REMINDER_TIPS.late,
+      }
+    : phases.find((p) => p.phase === summary.currentPhase) ||
+      phases.find((p) => p.status === 'active') ||
+      phases[phases.length - 1];
+
+  // Determine next phase
+  let nextPhase = null;
+  if (summary.isLate) {
+    nextPhase = {
+      phase: 'late',
+      name: 'Period Expected',
+      icon: '⏳',
+      startDate: nextPeriodDate,
+      daysUntil: -summary.daysLate,
+      countdownText: `${summary.daysLate} day${
+        summary.daysLate > 1 ? 's' : ''
+      } late`,
+      tip: PHASE_REMINDER_TIPS.late,
+    };
+  } else if (activePhase.phase === 'menstrual') {
+    const fDays = Math.max(1, fStatus.daysUntil);
+    nextPhase = {
+      phase: 'follicular',
+      name: 'Follicular Phase',
+      icon: '🌱',
+      startDate: follicularStart,
+      daysUntil: fDays,
+      countdownText: fDays === 1 ? 'tomorrow' : `in ${fDays} days`,
+      tip: PHASE_REMINDER_TIPS.follicular,
+    };
+  } else if (activePhase.phase === 'follicular') {
+    const oDays = Math.max(1, oStatus.daysUntil);
+    nextPhase = {
+      phase: 'ovulation',
+      name: 'Ovulation Window',
+      icon: '✨',
+      startDate: ovulationStart,
+      daysUntil: oDays,
+      countdownText: oDays === 1 ? 'tomorrow' : `in ${oDays} days`,
+      tip: PHASE_REMINDER_TIPS.ovulation,
+    };
+  } else if (activePhase.phase === 'ovulation') {
+    const lDays = Math.max(1, lStatus.daysUntil);
+    nextPhase = {
+      phase: 'luteal',
+      name: 'Luteal Phase',
+      icon: '🌙',
+      startDate: lutealStart,
+      daysUntil: lDays,
+      countdownText: lDays === 1 ? 'tomorrow' : `in ${lDays} days`,
+      tip: PHASE_REMINDER_TIPS.luteal,
+    };
+  } else {
+    // In Luteal phase, next is the next cycle's Menstrual Phase (Next Period)
+    const pDays = summary.daysUntilNextPeriod;
+    nextPhase = {
+      phase: 'menstrual',
+      name: 'Next Period',
+      icon: '🩸',
+      startDate: nextPeriodDate,
+      daysUntil: pDays,
+      countdownText:
+        pDays === 0
+          ? 'today'
+          : pDays === 1
+          ? 'tomorrow'
+          : `in ${pDays} days`,
+      tip: PHASE_REMINDER_TIPS.nextPeriod,
+    };
+  }
+
+  return {
+    activePhase,
+    nextPhase,
+    phases,
+    isLate: summary.isLate,
+    daysLate: summary.daysLate,
+    daysUntilNextPeriod: summary.daysUntilNextPeriod,
+    nextPeriodDate,
+  };
+}

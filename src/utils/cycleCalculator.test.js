@@ -11,6 +11,8 @@ import {
   getCycleLengthsFromPeriods,
   getEffectiveCycleLength,
   shouldSuggestNewPeriod,
+  calculatePhaseCountdowns,
+  PHASE_REMINDER_TIPS,
 } from './cycleCalculator.js';
 import {
   parseLocalDate,
@@ -377,6 +379,98 @@ describe('cycleCalculator - Pure Cycle Logic', () => {
       expect(result.shouldSuggest).toBe(true);
       expect(result.daysSinceLastPeriod).toBe(28);
       expect(result.reason).toBe('New cycle start detected');
+    });
+  });
+
+  describe('10. Cycle Phase Countdowns & Reminders (Task 6.6)', () => {
+    const lastStart = '2026-03-01'; // 28-day cycle, 5-day period
+    const cycleLength = 28;
+    const periodLength = 5;
+
+    it('returns null if lastPeriodStartDate is missing', () => {
+      expect(calculatePhaseCountdowns()).toBeNull();
+      expect(calculatePhaseCountdowns({ lastPeriodStartDate: null })).toBeNull();
+    });
+
+    it('calculates countdowns during Menstrual phase (Day 2)', () => {
+      const result = calculatePhaseCountdowns({
+        lastPeriodStartDate: lastStart,
+        cycleLength,
+        periodLength,
+        targetDate: '2026-03-02', // Day 2
+      });
+
+      expect(result).toBeTruthy();
+      expect(result.activePhase.phase).toBe('menstrual');
+      expect(result.nextPhase.phase).toBe('follicular');
+      expect(result.nextPhase.name).toBe('Follicular Phase');
+      expect(result.nextPhase.daysUntil).toBeGreaterThan(0);
+      expect(result.nextPhase.tip).toBe(PHASE_REMINDER_TIPS.follicular);
+      expect(result.phases).toHaveLength(4);
+      expect(result.phases[0].status).toBe('active');
+      expect(result.phases[1].status).toBe('upcoming');
+    });
+
+    it('calculates countdowns during Follicular phase (Day 8)', () => {
+      const result = calculatePhaseCountdowns({
+        lastPeriodStartDate: lastStart,
+        cycleLength,
+        periodLength,
+        targetDate: '2026-03-08', // Day 8
+      });
+
+      expect(result.activePhase.phase).toBe('follicular');
+      expect(result.nextPhase.phase).toBe('ovulation');
+      expect(result.nextPhase.name).toBe('Ovulation Window');
+      expect(result.nextPhase.tip).toBe(PHASE_REMINDER_TIPS.ovulation);
+      expect(result.phases[0].status).toBe('completed');
+      expect(result.phases[1].status).toBe('active');
+    });
+
+    it('calculates countdowns during Ovulation phase (Day 15)', () => {
+      const result = calculatePhaseCountdowns({
+        lastPeriodStartDate: lastStart,
+        cycleLength,
+        periodLength,
+        targetDate: '2026-03-15', // Day 15
+      });
+
+      expect(result.activePhase.phase).toBe('ovulation');
+      expect(result.nextPhase.phase).toBe('luteal');
+      expect(result.nextPhase.tip).toBe(PHASE_REMINDER_TIPS.luteal);
+      expect(result.phases[2].status).toBe('active');
+    });
+
+    it('calculates countdowns during Luteal phase (Day 25)', () => {
+      const result = calculatePhaseCountdowns({
+        lastPeriodStartDate: lastStart,
+        cycleLength,
+        periodLength,
+        targetDate: '2026-03-25', // Day 25 (4 days before March 29)
+      });
+
+      expect(result.activePhase.phase).toBe('luteal');
+      expect(result.nextPhase.phase).toBe('menstrual');
+      expect(result.nextPhase.name).toBe('Next Period');
+      expect(result.nextPhase.daysUntil).toBe(4);
+      expect(result.nextPhase.countdownText).toBe('in 4 days');
+      expect(result.nextPhase.tip).toBe(PHASE_REMINDER_TIPS.nextPeriod);
+    });
+
+    it('calculates late period state when target date exceeds predicted period (Day 32)', () => {
+      const result = calculatePhaseCountdowns({
+        lastPeriodStartDate: lastStart,
+        cycleLength,
+        periodLength,
+        targetDate: '2026-04-02', // Next period was March 29 -> 4 days late
+      });
+
+      expect(result.isLate).toBe(true);
+      expect(result.daysLate).toBe(4);
+      expect(result.activePhase.phase).toBe('late');
+      expect(result.nextPhase.phase).toBe('late');
+      expect(result.nextPhase.countdownText).toBe('4 days late');
+      expect(result.nextPhase.tip).toBe(PHASE_REMINDER_TIPS.late);
     });
   });
 });
