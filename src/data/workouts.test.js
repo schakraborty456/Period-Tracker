@@ -7,6 +7,9 @@ import {
   getWorkoutById,
   getWorkoutsByPhase,
   getWorkoutsBySymptom,
+  PHASE_YOGA_EXERCISE_TIPS,
+  getPhaseExerciseTips,
+  parsePoseDurationSeconds,
 } from './workouts.js';
 
 describe('Home Workouts Data & Routines (Task 6.2d)', () => {
@@ -103,6 +106,41 @@ describe('Home Workouts Data & Routines (Task 6.2d)', () => {
     const cramps = getWorkoutsBySymptom('cramps');
     expect(cramps.length).toBeGreaterThanOrEqual(1);
     expect(cramps[0].id).toBe('cramps-relief');
+  });
+
+  describe('Phase Exercise & Yoga Tips + Duration Parser (Task 6.7)', () => {
+    it('provides exercise and yoga guidance for all 4 cycle phases marked needs expert review', () => {
+      const phases = ['menstrual', 'follicular', 'ovulation', 'luteal'];
+      phases.forEach((p) => {
+        const tip = getPhaseExerciseTips(p);
+        expect(tip.phase).toBe(p);
+        expect(tip.reviewStatus).toBe(WORKOUT_REVIEW_STATUS);
+        expect(Array.isArray(tip.yogaPoses)).toBe(true);
+        expect(tip.yogaPoses.length).toBeGreaterThanOrEqual(3);
+        expect(tip.breathwork?.title).toBeTruthy();
+        expect(tip.breathwork?.guidance).toBeTruthy();
+        expect(tip.caution).toBeTruthy();
+      });
+
+      // Fallback for unknown phase
+      expect(getPhaseExerciseTips('unknown').phase).toBe('menstrual');
+    });
+
+    it('contains zero banned medical/curative words across PHASE_YOGA_EXERCISE_TIPS', () => {
+      const forbidden = ['cure', 'curative', 'prescription', 'medication', 'dosage', 'antibiotic'];
+      const fullText = JSON.stringify(PHASE_YOGA_EXERCISE_TIPS).toLowerCase();
+      forbidden.forEach((word) => {
+        expect(fullText).not.toContain(word);
+      });
+    });
+
+    it('parses pose durations into seconds accurately', () => {
+      expect(parsePoseDurationSeconds('3 minutes')).toBe(180);
+      expect(parsePoseDurationSeconds('1.5 minutes')).toBe(90);
+      expect(parsePoseDurationSeconds('45 seconds')).toBe(45);
+      expect(parsePoseDurationSeconds('')).toBe(180);
+      expect(parsePoseDurationSeconds(null)).toBe(180);
+    });
   });
 });
 

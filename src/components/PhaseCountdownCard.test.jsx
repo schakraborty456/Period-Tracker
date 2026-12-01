@@ -95,4 +95,37 @@ describe('PhaseCountdownCard (Task 6.6)', () => {
     });
     expect(assistantLink.getAttribute('href')).toBe('/assistant');
   });
+
+  it('displays estimated prediction window when cycleSummary is irregular during luteal phase', () => {
+    render(
+      <MemoryRouter>
+        <PhaseCountdownCard
+          lastPeriodStartDate="2026-03-01"
+          cycleLength={30}
+          periodLength={5}
+          targetDate="2026-03-25"
+          cycleSummary={{
+            cycleDay: 25,
+            currentPhase: 'luteal',
+            effectiveCycleLength: 30,
+            daysUntilNextPeriod: 6,
+            isLate: false,
+            daysLate: 0,
+            nextPeriodDate: '2026-03-31',
+            fertileWindow: { startDate: '2026-03-12', endDate: '2026-03-18' },
+            isIrregular: true,
+            predictedPeriodRange: {
+              earliestDate: '2026-03-26',
+              latestDate: '2026-04-05',
+              marginDays: 5,
+            },
+          }}
+        />
+      </MemoryRouter>
+    );
+
+    expect(
+      screen.getByText(/Estimated window: 2026-03-26 to 2026-04-05/i)
+    ).toBeTruthy();
+  });
 });

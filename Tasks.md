@@ -71,9 +71,9 @@ Work in order. One task at a time. Tick the box when done and update Memory.md.
 - [x] 6.5a Assistant chat page (`pages/Assistant.jsx`): Build mobile-first chat UI with header, message history bubbles (user vs assistant), auto-scroll, loading indicator with calm pulsing animation, text input with submit button, and register `/assistant` route in `App.jsx`.
 - [x] 6.5b Suggested questions, condition links & disclaimer banner: Add quick-tap suggested question chips tailored to current cycle phase, rich Markdown link rendering for `/conditions/:id` pages, persistent medical disclaimer banner under AI responses, and bottom navigation / dashboard entry points.
 - [x] 6.6 Reminders: in-app cycle phase countdowns, late period card, and doctor visit calendar integration (Push & email notifications out of scope: requires paid or server-side services)
-- [ ] 6.7 Exercise / yoga tips, water tracker improvements
-- [ ] 6.8 Irregular cycle alert in the UI
-- [ ] 6.9 Dark mode
+- [x] 6.7 Exercise / yoga tips, water tracker improvements
+- [x] 6.8 Irregular cycle alert in the UI
+- [x] 6.9 Dark mode
 
 ## Security hardening (do later, after AI works)
 - [ ] (1) Replace the wildcard Firestore rule with explicit subcollection rules (profile, periods, dailyLogs, doctorVisits, aiUsage) so owner cannot bypass aiUsage counter

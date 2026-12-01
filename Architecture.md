@@ -204,6 +204,28 @@ Operates with **zero paid or server-side services** (push & email notifications 
   2. **iCalendar Download (`generateIcsContent`, `getIcsDataUri`)**: RFC 5545 compliant `.ics` calendar file generated client-side and downloaded as a data URI for Apple Calendar, Outlook, and other standard calendar clients.
   Integrated into `UpcomingDoctorVisitCard.jsx` and `DoctorVisitModal.jsx`.
 
+## 5.4 Phase Yoga Tips & Hydration Tracking Enhancements (Task 6.7)
+- **Phase Yoga & Breathwork Guidance (`src/data/workouts.js`)**:
+  Static `PHASE_YOGA_EXERCISE_TIPS` dataset covering all 4 cycle phases (`menstrual`, `follicular`, `ovulation`, `luteal`) with recommended intensity, duration, 3 gentle poses, calming breathwork guidance, and body-check cautions (marked `"Needs expert review"`, zero medical claims). Consumed in `src/pages/Workouts.jsx` and `src/pages/Tips.jsx` (with `?phase=` query param support).
+- **Interactive Pose Timer (`src/pages/Workouts.jsx`)**:
+  Parses pose durations via `parsePoseDurationSeconds` and provides a Start / Pause / Reset countdown timer inside the Routine Player modal.
+- **Hydration Helpers & Quick Tracker (`src/utils/hydrationHelpers.js`, `src/components/WaterTrackerCard.jsx`)**:
+  Pure deterministic volume calculations (`250 ml` per glass), customizable daily goals (`6`, `8`, `10`, `12` glasses stored in `localStorage`), 7-day hydration average and streak statistics using local calendar dates, quick-add presets (`+1 Glass`, `+500ml Bottle (+2)`), and phase-specific hydration tips. Embedded in both `src/pages/Log.jsx` and `src/pages/Dashboard.jsx` (auto-syncing to today's `dailyLogs` document).
+
+## 5.5 Irregular Cycle Alert & Prediction Window Range (Task 6.8)
+- **Deterministic Range Margin (`src/utils/cycleCalculator.js`)**:
+  `detectIrregularCycle` reports `reason` (`too_short`, `too_long`, `high_variation`), `minLength`, `maxLength`, and `variation`. When `isIrregular` is true, `getIrregularPredictionRange` computes an estimated `+/- 3` to `+/- 7` day prediction buffer (`predictedPeriodRange`) returned on `calculateCycleSummary`.
+- **Alert UI Component (`src/components/IrregularCycleAlert.jsx`)**:
+  Reassuring, non-diagnostic alert card surfaced on both `Dashboard.jsx` and `Insights.jsx` displaying variation metrics, estimated prediction window (`earliestDate` to `latestDate`), expandable educational causes, and links to `/conditions/irregular-periods`, `/insights`, and `/report`. Dashboard Hero Expected Period and `PhaseCountdownCard.jsx` also display estimated date windows rather than single dates when cycles are irregular.
+
+## 5.6 Dark Mode & Theme Architecture (Task 6.9)
+- **CSS Variable Token Palette (`tailwind.config.js`, `src/index.css`)**:
+  Tailwind `darkMode: 'class'` driven by RGB custom properties (`--color-primary`, `--color-primary-soft`, `--color-background`, `--color-surface`, `--color-text-main`, `--color-text-muted`). Implements Design.md Section 9's deep plum dark palette (`#190F1B` background, `#261829` surface, `#FAF0F6` text, `#F44E95` accent) with `@media screen` dark surface adaptations while preserving white paper output under `@media print`.
+- **Theme State & Persistence (`src/context/ThemeContext.jsx`, `src/hooks/useTheme.js`)**:
+  Supports `light`, `dark`, and `system` (via `prefers-color-scheme: dark` listener) stored under `period_tracker_theme` in `localStorage`, updating `html.dark`, `<meta name="theme-color">`, and pre-paint FOUC prevention in `index.html`.
+- **Controls (`src/components/ThemeToggle.jsx`, `src/pages/Settings.jsx`)**:
+  1-tap `44px` quick toggle in the `Dashboard.jsx` header and a 3-way `Light / Dark / System` selector card in `Settings.jsx`.
+
 ## 6. AI Flow & Architecture (Version 2 - Task 6.3 onward)
 
 > [!IMPORTANT]

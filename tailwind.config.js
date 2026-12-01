@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -8,13 +9,13 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#E11D74',
-          soft: '#FDE7F0',
+          DEFAULT: 'rgb(var(--color-primary) / <alpha-value>)',
+          soft: 'rgb(var(--color-primary-soft) / <alpha-value>)',
         },
-        background: '#FFF8FA',
-        surface: '#FFFFFF',
-        textMain: '#2D1B2E',
-        textMuted: '#7A6A7C',
+        background: 'rgb(var(--color-background) / <alpha-value>)',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        textMain: 'rgb(var(--color-text-main) / <alpha-value>)',
+        textMuted: 'rgb(var(--color-text-muted) / <alpha-value>)',
         success: '#3FA672',
         warning: '#F5A524',
         danger: '#D64545',

@@ -103,6 +103,10 @@ export default function PhaseCountdownCard({
             <p className="text-xs text-textMuted">
               {isLate
                 ? `Expected period date was around ${nextPeriodDate}`
+                : cycleSummary?.isIrregular &&
+                  cycleSummary?.predictedPeriodRange &&
+                  nextPhase?.phase === 'menstrual'
+                ? `Estimated window: ${cycleSummary.predictedPeriodRange.earliestDate} to ${cycleSummary.predictedPeriodRange.latestDate}`
                 : `Expected around ${nextPhase.startDate}`}
             </p>
           </div>

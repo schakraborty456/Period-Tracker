@@ -16,7 +16,7 @@ import {
   subLocalDays,
   getDaysDifference,
 } from '../utils/dateHelpers';
-import { shouldSuggestNewPeriod } from '../utils/cycleCalculator';
+import { shouldSuggestNewPeriod, getCurrentPhase } from '../utils/cycleCalculator';
 import {
   FLOW_OPTIONS,
   MOOD_OPTIONS,
@@ -27,6 +27,7 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import BottomNav from '../components/BottomNav';
 import DoctorVisitModal from '../components/DoctorVisitModal';
+import WaterTrackerCard from '../components/WaterTrackerCard';
 
 export default function Log() {
   const { currentUser } = useAuth();
@@ -140,16 +141,21 @@ export default function Log() {
     setSaveSuccess(false);
   }
 
-  // Water intake handlers
-  function incrementWater() {
-    setWaterGlasses((prev) => Math.min(16, prev + 1));
+  // Water intake handler
+  function handleWaterChange(nextGlasses) {
+    setWaterGlasses(nextGlasses);
     setSaveSuccess(false);
   }
 
-  function decrementWater() {
-    setWaterGlasses((prev) => Math.max(0, prev - 1));
-    setSaveSuccess(false);
-  }
+  const activeCyclePhase =
+    latestPeriod?.startDate && userProfile
+      ? getCurrentPhase(
+          latestPeriod.startDate,
+          userProfile.avgCycleLength || 28,
+          userProfile.avgPeriodLength || 5,
+          selectedDate
+        )
+      : 'menstrual';
 
   // Date navigation handlers
   function handlePrevDay() {
@@ -696,71 +702,12 @@ export default function Log() {
               </div>
             </Card>
 
-            {/* 5. WATER INTAKE COUNTER */}
-            <Card className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-textMain flex items-center gap-1.5">
-                    <span>💧</span>
-                    <span>Water Intake</span>
-                  </h2>
-                  <p className="text-[11px] text-textMuted mt-0.5">
-                    Target: 8 glasses (~2 Litres) per day
-                  </p>
-                </div>
-                <span className="text-xs font-bold text-primary font-heading">
-                  {waterGlasses} / 8 glasses
-                </span>
-              </div>
-
-              {/* Water Glasses Visual Progress */}
-              <div className="flex items-center justify-between bg-background p-3 rounded-xl border border-pink-100/70">
-                <button
-                  type="button"
-                  onClick={decrementWater}
-                  disabled={waterGlasses <= 0}
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white border border-pink-100 flex items-center justify-center font-bold text-base text-textMain hover:bg-pink-50 transition-colors disabled:opacity-30 disabled:cursor-not-allowed shadow-xs"
-                  aria-label="Decrease water"
-                >
-                  −
-                </button>
-
-                <div className="flex items-center gap-1 sm:gap-2 flex-wrap justify-center px-2">
-                  {[...Array(8)].map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        setWaterGlasses(idx + 1);
-                        setSaveSuccess(false);
-                      }}
-                      className={`min-h-[44px] min-w-[36px] flex items-center justify-center text-xl transition-transform hover:scale-110 ${
-                        idx < waterGlasses ? 'opacity-100' : 'opacity-20 grayscale'
-                      }`}
-                      title={`Glass ${idx + 1}`}
-                      aria-label={`Water glass ${idx + 1}`}
-                    >
-                      💧
-                    </button>
-                  ))}
-                  {waterGlasses > 8 && (
-                    <span className="text-xs font-bold text-primary bg-white px-2 py-0.5 rounded-full border border-pink-100 shadow-xs">
-                      +{waterGlasses - 8}
-                    </span>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={incrementWater}
-                  disabled={waterGlasses >= 16}
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-white border border-pink-100 flex items-center justify-center font-bold text-base text-textMain hover:bg-pink-50 transition-colors disabled:opacity-30 disabled:cursor-not-allowed shadow-xs"
-                  aria-label="Increase water"
-                >
-                  +
-                </button>
-              </div>
-            </Card>
+            {/* 5. WATER INTAKE COUNTER (Task 6.7 Improved) */}
+            <WaterTrackerCard
+              glasses={waterGlasses}
+              onChange={handleWaterChange}
+              phase={activeCyclePhase}
+            />
 
             {/* 6. WELLNESS & BODY METRICS (OPTIONAL) (Task 6.2a) */}
             <Card className="space-y-3.5">

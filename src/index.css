@@ -3,9 +3,186 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --color-primary: 225 29 116;       /* #E11D74 */
+    --color-primary-soft: 253 231 240; /* #FDE7F0 */
+    --color-background: 255 248 250;   /* #FFF8FA */
+    --color-surface: 255 255 255;      /* #FFFFFF */
+    --color-text-main: 45 27 46;       /* #2D1B2E */
+    --color-text-muted: 122 106 124;   /* #7A6A7C */
+    color-scheme: light;
+  }
+
+  /* Dark mode palette (Design.md Sec 9: deep plum background, contrast-adjusted accents) */
+  html.dark {
+    --color-primary: 244 78 149;       /* #F44E95 */
+    --color-primary-soft: 70 28 56;    /* #461C38 */
+    --color-background: 25 15 27;      /* #190F1B deep plum */
+    --color-surface: 38 24 41;         /* #261829 dark plum card */
+    --color-text-main: 250 240 246;    /* #FAF0F6 */
+    --color-text-muted: 206 186 207;   /* #CEBACF */
+    color-scheme: dark;
+  }
+
   /* Accessible focus indicators for interactive elements */
   :focus-visible {
     @apply outline-none ring-2 ring-primary ring-offset-2;
+  }
+
+  html.dark :focus-visible {
+    --tw-ring-offset-color: #190F1B;
+  }
+}
+
+/* Dark mode surface, border, and soft-tint adaptations for screen viewing (print stays white) */
+@media screen {
+  html.dark body {
+    background-color: #190f1b;
+    color: #faf0f6;
+  }
+
+  html.dark .bg-white,
+  html.dark .bg-white\/95,
+  html.dark .bg-white\/90,
+  html.dark .bg-white\/85,
+  html.dark .bg-white\/80 {
+    background-color: #2f1f33 !important;
+  }
+
+  html.dark .hover\:bg-pink-50:hover,
+  html.dark .hover\:bg-pink-50\/20:hover {
+    background-color: #3d2440 !important;
+  }
+
+  html.dark .border-pink-50,
+  html.dark .border-pink-100,
+  html.dark .border-pink-100\/90,
+  html.dark .border-pink-100\/80,
+  html.dark .border-pink-100\/70,
+  html.dark .border-pink-200,
+  html.dark .border-pink-200\/90,
+  html.dark .border-pink-200\/80,
+  html.dark .border-pink-200\/70,
+  html.dark .border-pink-200\/60 {
+    border-color: rgba(244, 78, 149, 0.28) !important;
+  }
+
+  html.dark .bg-pink-50,
+  html.dark .bg-pink-50\/80,
+  html.dark .bg-pink-50\/70,
+  html.dark .bg-pink-50\/60,
+  html.dark .bg-pink-50\/50,
+  html.dark .bg-pink-50\/40,
+  html.dark .bg-pink-50\/30,
+  html.dark .bg-pink-100,
+  html.dark .bg-pink-100\/80 {
+    background-color: rgba(244, 78, 149, 0.14) !important;
+  }
+
+  /* Soft gradients across Dashboard, Tips, Conditions, Insights, Workouts */
+  html.dark [class*="from-pink-50"],
+  html.dark [class*="from-rose-50"],
+  html.dark [class*="from-purple-50"] {
+    background-image: linear-gradient(
+      to right,
+      rgba(70, 28, 56, 0.72),
+      rgba(49, 27, 61, 0.65)
+    ) !important;
+  }
+
+  /* Alert & status soft backgrounds in dark mode */
+  html.dark .bg-amber-50,
+  html.dark .bg-amber-50\/90,
+  html.dark .bg-amber-50\/85,
+  html.dark .bg-amber-50\/80,
+  html.dark .bg-amber-50\/40,
+  html.dark .bg-amber-50\/30,
+  html.dark .bg-amber-100,
+  html.dark .bg-amber-100\/70 {
+    background-color: rgba(120, 74, 18, 0.34) !important;
+    border-color: rgba(245, 165, 36, 0.42) !important;
+  }
+
+  html.dark .text-amber-950,
+  html.dark .text-amber-900,
+  html.dark .text-amber-900\/90,
+  html.dark .text-amber-800,
+  html.dark .text-amber-800\/90,
+  html.dark .text-amber-700 {
+    color: #fcd34d !important;
+  }
+
+  html.dark .bg-rose-50,
+  html.dark .bg-rose-50\/90,
+  html.dark .bg-rose-50\/70,
+  html.dark .bg-rose-50\/40,
+  html.dark .bg-rose-100,
+  html.dark .bg-rose-100\/60,
+  html.dark .bg-red-50\/90,
+  html.dark .bg-red-50\/20,
+  html.dark .bg-red-100 {
+    background-color: rgba(136, 19, 55, 0.35) !important;
+    border-color: rgba(244, 63, 94, 0.42) !important;
+  }
+
+  html.dark .text-rose-950,
+  html.dark .text-rose-900,
+  html.dark .text-rose-900\/90,
+  html.dark .text-rose-800,
+  html.dark .text-rose-800\/90,
+  html.dark .text-rose-800\/80,
+  html.dark .text-rose-700,
+  html.dark .text-red-950,
+  html.dark .text-red-800,
+  html.dark .text-red-700 {
+    color: #fda4af !important;
+  }
+
+  html.dark .bg-emerald-50,
+  html.dark .bg-emerald-100 {
+    background-color: rgba(6, 78, 59, 0.4) !important;
+    border-color: rgba(52, 211, 153, 0.38) !important;
+  }
+
+  html.dark .text-emerald-950,
+  html.dark .text-emerald-900,
+  html.dark .text-emerald-800,
+  html.dark .text-emerald-700 {
+    color: #6ee7b7 !important;
+  }
+
+  html.dark .bg-purple-50,
+  html.dark .bg-purple-50\/70,
+  html.dark .bg-purple-50\/60,
+  html.dark .bg-purple-100 {
+    background-color: rgba(76, 29, 149, 0.32) !important;
+    border-color: rgba(167, 139, 250, 0.36) !important;
+  }
+
+  html.dark .text-purple-900,
+  html.dark .text-purple-800,
+  html.dark .text-purple-700 {
+    color: #ddd6fe !important;
+  }
+
+  html.dark .bg-blue-50 {
+    background-color: rgba(30, 58, 138, 0.35) !important;
+    border-color: rgba(96, 165, 250, 0.4) !important;
+  }
+
+  html.dark .text-blue-800 {
+    color: #bfdbfe !important;
+  }
+
+  html.dark .bg-gray-50 {
+    background-color: #322136 !important;
+    border-color: rgba(206, 186, 207, 0.25) !important;
+  }
+
+  html.dark input,
+  html.dark textarea,
+  html.dark select {
+    color: #faf0f6;
   }
 }
 

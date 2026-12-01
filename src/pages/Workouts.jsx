@@ -7,6 +7,8 @@ import {
   WORKOUT_ROUTINES,
   WORKOUT_SAFETY_NOTICE,
   WORKOUT_REVIEW_STATUS,
+  getPhaseExerciseTips,
+  parsePoseDurationSeconds,
 } from '../data/workouts';
 import { getConditionsForWorkout } from '../utils/conditionHelpers';
 import Button from '../components/Button';
@@ -29,6 +31,10 @@ export default function Workouts() {
   // Routine Player / Detail Modal state
   const [activeWorkout, setActiveWorkout] = useState(null);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const [poseSecondsLeft, setPoseSecondsLeft] = useState(180);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [showYogaTips, setShowYogaTips] = useState(true);
+  const [completedMessage, setCompletedMessage] = useState('');
 
   // Initialize from URL search params if present (e.g., /workouts?routine=cramps-relief or /workouts?symptom=cramps)
   useEffect(() => {
@@ -113,18 +119,62 @@ export default function Workouts() {
     return true;
   });
 
+  // Reset pose countdown timer whenever active workout or step changes
+  useEffect(() => {
+    if (!activeWorkout) {
+      setTimerRunning(false);
+      return;
+    }
+    const pose = activeWorkout.poses?.[activeStepIndex];
+    setPoseSecondsLeft(parsePoseDurationSeconds(pose?.duration));
+    setTimerRunning(false);
+  }, [activeWorkout, activeStepIndex]);
+
+  // Countdown tick effect
+  useEffect(() => {
+    if (!timerRunning || poseSecondsLeft <= 0) {
+      if (poseSecondsLeft <= 0 && timerRunning) {
+        setTimerRunning(false);
+      }
+      return undefined;
+    }
+    const interval = setInterval(() => {
+      setPoseSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [timerRunning, poseSecondsLeft]);
+
+  function formatTimer(totalSec) {
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
   // Recommended routine matching user's current cycle phase
   const recommendedWorkout = currentPhase
     ? WORKOUT_ROUTINES.find((w) => w.phase === currentPhase) || WORKOUT_ROUTINES[0]
     : null;
 
+  const tipsPhase =
+    activeTab === 'phase' && selectedPhaseFilter !== 'all'
+      ? selectedPhaseFilter
+      : currentPhase || 'menstrual';
+  const phaseExerciseTips = getPhaseExerciseTips(tipsPhase);
+
   function handleOpenWorkout(workout) {
+    setCompletedMessage('');
     setActiveWorkout(workout);
     setActiveStepIndex(0);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function handleCloseWorkout() {
+  function handleCloseWorkout(completed = false) {
+    setTimerRunning(false);
+    if (completed === true && activeWorkout) {
+      setCompletedMessage(
+        `Nice work completing "${activeWorkout.title}"! Take a glass of water and listen to how your body feels.`
+      );
+    }
     setActiveWorkout(null);
     setActiveStepIndex(0);
   }
@@ -204,6 +254,104 @@ export default function Workouts() {
           </Button>
         </Card>
       )}
+
+      {/* Routine completion banner */}
+      {completedMessage && (
+        <div
+          role="status"
+          className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 space-y-2 shadow-xs"
+        >
+          <p className="font-semibold leading-relaxed">🌸 {completedMessage}</p>
+          <div className="flex items-center gap-3">
+            <Link
+              to="/log"
+              className="text-xs font-bold text-emerald-800 underline hover:text-emerald-950"
+            >
+              Log hydration &amp; mood →
+            </Link>
+            <button
+              type="button"
+              onClick={() => setCompletedMessage('')}
+              className="text-[11px] text-emerald-700 hover:underline ml-auto"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ---------------------------------------------------- */}
+      {/* PHASE YOGA & BREATHWORK TIPS CARD (Task 6.7)         */}
+      {/* ---------------------------------------------------- */}
+      <Card className="border border-pink-100 bg-surface space-y-3 shadow-xs">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
+              Yoga &amp; Breathwork Tips • {phaseExerciseTips.phaseName}
+            </span>
+            <h2 className="text-sm font-bold font-heading text-textMain mt-0.5">
+              {phaseExerciseTips.focus}
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowYogaTips((prev) => !prev)}
+            className="text-xs font-semibold text-primary hover:underline px-2.5 py-1 min-h-[44px] flex items-center"
+            aria-expanded={showYogaTips}
+          >
+            {showYogaTips ? 'Hide Tips' : 'Show Tips'}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap text-[11px]">
+          <span className="px-2.5 py-0.5 rounded-full bg-primary-soft/60 text-primary font-semibold border border-pink-100">
+            Intensity: {phaseExerciseTips.recommendedIntensity}
+          </span>
+          <span className="px-2.5 py-0.5 rounded-full bg-background text-textMuted font-medium border border-pink-100">
+            ⏱️ {phaseExerciseTips.bestDuration}
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-white text-textMuted border border-pink-100 ml-auto text-[10px]">
+            {phaseExerciseTips.reviewStatus}
+          </span>
+        </div>
+
+        {showYogaTips && (
+          <div className="space-y-2.5 pt-1">
+            <div className="space-y-1.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-textMuted block">
+                Suggested Gentle Poses
+              </span>
+              <div className="space-y-1.5">
+                {phaseExerciseTips.yogaPoses.map((poseTip) => (
+                  <div
+                    key={poseTip.name}
+                    className="bg-background/80 rounded-xl p-2.5 border border-pink-100/70 text-xs"
+                  >
+                    <p className="font-semibold text-textMain">{poseTip.name}</p>
+                    <p className="text-[11px] text-textMuted mt-0.5 leading-relaxed">
+                      {poseTip.tip}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-purple-50/60 border border-purple-100 rounded-xl p-2.5 text-xs space-y-0.5">
+              <p className="font-bold text-purple-900 text-[11px]">
+                🌬️ {phaseExerciseTips.breathwork.title}
+              </p>
+              <p className="text-[11px] text-textMuted leading-relaxed">
+                {phaseExerciseTips.breathwork.guidance}
+              </p>
+            </div>
+
+            <p className="text-[11px] text-textMuted leading-relaxed">
+              <strong className="text-textMain">Body check:</strong> {phaseExerciseTips.caution}
+            </p>
+          </div>
+        )}
+      </Card>
 
       {/* ---------------------------------------------------- */}
       {/* FILTER CONTROLS                                      */}
@@ -508,6 +656,7 @@ export default function Workouts() {
               {/* Current Pose Card */}
               {(() => {
                 const pose = activeWorkout.poses[activeStepIndex];
+                const defaultPoseSec = parsePoseDurationSeconds(pose.duration);
                 return (
                   <Card className="bg-background border border-pink-100 space-y-3 py-4">
                     <div className="text-center space-y-1">
@@ -518,6 +667,54 @@ export default function Workouts() {
                       <span className="inline-block text-xs font-semibold text-primary bg-white px-2.5 py-0.5 rounded-full border border-pink-200">
                         Hold / Repeat: {pose.duration}
                       </span>
+                    </div>
+
+                    {/* Interactive Pose Timer (Task 6.7) */}
+                    <div className="bg-white rounded-xl p-3 border border-pink-100 flex items-center justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-textMuted block">
+                          Pose Timer
+                        </span>
+                        <span
+                          className={`text-lg font-bold font-heading ${
+                            poseSecondsLeft === 0 ? 'text-emerald-700' : 'text-primary'
+                          }`}
+                          aria-live="off"
+                        >
+                          {poseSecondsLeft === 0 ? 'Done ✓' : formatTimer(poseSecondsLeft)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (poseSecondsLeft === 0) {
+                              setPoseSecondsLeft(defaultPoseSec);
+                              setTimerRunning(true);
+                            } else {
+                              setTimerRunning((prev) => !prev);
+                            }
+                          }}
+                          className="min-h-[44px] px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold hover:opacity-95 transition-opacity"
+                        >
+                          {poseSecondsLeft === 0
+                            ? 'Restart'
+                            : timerRunning
+                            ? 'Pause'
+                            : 'Start Timer'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTimerRunning(false);
+                            setPoseSecondsLeft(defaultPoseSec);
+                          }}
+                          className="min-h-[44px] px-2.5 py-1.5 rounded-xl bg-background border border-pink-100 text-xs font-medium text-textMuted hover:text-textMain"
+                          aria-label="Reset pose timer"
+                        >
+                          Reset
+                        </button>
+                      </div>
                     </div>
 
                     <div className="space-y-2 pt-2 text-xs">
@@ -563,7 +760,7 @@ export default function Workouts() {
                   <Button
                     variant="primary"
                     fullWidth
-                    onClick={handleCloseWorkout}
+                    onClick={() => handleCloseWorkout(true)}
                     className="text-xs min-h-[44px] bg-emerald-600 hover:bg-emerald-700"
                   >
                     Complete Routine ✓

@@ -13,6 +13,7 @@ import {
   shouldSuggestNewPeriod,
   calculatePhaseCountdowns,
   PHASE_REMINDER_TIPS,
+  getIrregularPredictionRange,
 } from './cycleCalculator.js';
 import {
   parseLocalDate,
@@ -345,6 +346,28 @@ describe('cycleCalculator - Pure Cycle Logic', () => {
       expect(summary.isIrregular).toBe(true);
       expect(summary.irregularReason).toBe('high_variation');
       expect(summary.nextPeriodDate).toBe('2026-03-31'); // March 1 + 30 days
+      expect(summary.cycleMinLength).toBe(26);
+      expect(summary.cycleMaxLength).toBe(36);
+      expect(summary.predictedPeriodRange).toEqual({
+        earliestDate: '2026-03-26',
+        latestDate: '2026-04-05',
+        marginDays: 5,
+      });
+    });
+
+    it('returns null predictedPeriodRange for regular cycles and computes bounded windows', () => {
+      const regularSummary = calculateCycleSummary('2026-03-01', [28, 29, 28], 5, '2026-03-15');
+      expect(regularSummary.isIrregular).toBe(false);
+      expect(regularSummary.predictedPeriodRange).toBeNull();
+
+      expect(getIrregularPredictionRange(null)).toBeNull();
+      expect(getIrregularPredictionRange('2026-03-31', 10)).toEqual({
+        earliestDate: '2026-03-26',
+        latestDate: '2026-04-05',
+        marginDays: 5,
+      });
+      // Capped at max +/- 7 days even for extreme variation
+      expect(getIrregularPredictionRange('2026-03-31', 24).marginDays).toBe(7);
     });
   });
 

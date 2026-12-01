@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../hooks/useTheme';
 import {
   getUserProfile,
   saveUserProfile,
@@ -15,6 +16,7 @@ import DisclaimerBanner from '../components/DisclaimerBanner';
 
 export default function Settings() {
   const { currentUser, logout, deleteAccount } = useAuth();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const navigate = useNavigate();
 
   // Profile Form State
@@ -395,6 +397,51 @@ export default function Settings() {
                   <span>🛡️</span>
                   <span>Read Full Privacy Policy & Data Guarantees →</span>
                 </Link>
+              </div>
+            </Card>
+
+            {/* 2B. APPEARANCE & DARK MODE (Task 6.9) */}
+            <Card className="space-y-3.5">
+              <div className="flex items-center justify-between pb-2 border-b border-pink-50">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg">🎨</span>
+                  <h2 className="text-sm font-bold font-heading text-textMain uppercase tracking-wider">
+                    Appearance &amp; Theme
+                  </h2>
+                </div>
+                <span className="text-[10px] font-semibold text-primary bg-primary-soft px-2 py-0.5 rounded-full">
+                  {resolvedTheme === 'dark' ? 'Deep Plum Dark' : 'Warm Light'}
+                </span>
+              </div>
+
+              <p className="text-xs text-textMuted leading-relaxed">
+                Choose your preferred display theme. Changes apply immediately on this device.
+              </p>
+
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'light', label: 'Light', icon: '☀️' },
+                  { id: 'dark', label: 'Dark', icon: '🌙' },
+                  { id: 'system', label: 'System', icon: '💻' },
+                ].map((opt) => {
+                  const isSelected = theme === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setTheme(opt.id)}
+                      aria-pressed={isSelected}
+                      className={`min-h-[52px] p-2.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1 ${
+                        isSelected
+                          ? 'border-primary bg-primary-soft/70 shadow-xs ring-1 ring-primary/40 font-bold text-primary'
+                          : 'border-pink-100/90 bg-white text-textMuted hover:border-pink-200 hover:text-textMain'
+                      }`}
+                    >
+                      <span className="text-lg">{opt.icon}</span>
+                      <span className="text-xs leading-tight text-textMain">{opt.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </Card>
 

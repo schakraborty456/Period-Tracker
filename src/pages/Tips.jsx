@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { getUserProfile, getUserPeriods } from '../services/firestore';
 import { calculateCycleSummary, getCycleLengthsFromPeriods } from '../utils/cycleCalculator';
 import { getNutritionTips, NUTRITION_METADATA } from '../data/nutritionTips';
+import { getPhaseExerciseTips } from '../data/workouts';
 import Card from '../components/Card';
 import PhaseBadge from '../components/PhaseBadge';
 import BottomNav from '../components/BottomNav';
@@ -60,11 +61,21 @@ const DIETS = [
 
 export default function Tips() {
   const { currentUser } = useAuth();
-  const [selectedPhase, setSelectedPhase] = useState('menstrual');
+  const [searchParams] = useSearchParams();
+  const phaseParam = searchParams.get('phase');
+  const validPhaseParam = PHASES.some((p) => p.key === phaseParam) ? phaseParam : null;
+
+  const [selectedPhase, setSelectedPhase] = useState(validPhaseParam || 'menstrual');
   const [selectedDiet, setSelectedDiet] = useState('non-veg');
   const [activeTab, setActiveTab] = useState('eat'); // 'eat' | 'avoid' | 'both'
   const [userCurrentPhase, setUserCurrentPhase] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (validPhaseParam) {
+      setSelectedPhase(validPhaseParam);
+    }
+  }, [validPhaseParam]);
 
   // Load user profile & current cycle phase
   useEffect(() => {
@@ -97,7 +108,9 @@ export default function Tips() {
 
           if (summary?.currentPhase) {
             setUserCurrentPhase(summary.currentPhase);
-            setSelectedPhase(summary.currentPhase);
+            if (!validPhaseParam) {
+              setSelectedPhase(summary.currentPhase);
+            }
           }
         }
       } catch (err) {
@@ -108,10 +121,11 @@ export default function Tips() {
     }
 
     loadUserData();
-  }, [currentUser]);
+  }, [currentUser, validPhaseParam]);
 
   const currentPhaseConfig = PHASES.find((p) => p.key === selectedPhase) || PHASES[0];
   const tips = getNutritionTips(selectedPhase, selectedDiet);
+  const exerciseTips = getPhaseExerciseTips(selectedPhase);
 
   return (
     <div className="min-h-screen bg-background text-textMain px-4 pt-6 pb-28 md:pb-12">
@@ -369,16 +383,51 @@ export default function Tips() {
           </div>
         )}
 
-        {/* Self-Care, Movement & Rest Card */}
-        {tips.selfCare && (
-          <Card className="p-4 bg-gradient-to-r from-pink-50/60 to-purple-50/40 border-pink-100 space-y-2">
-            <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
-              <span>✨</span>
-              <span>Movement & Rest Guide for {currentPhaseConfig.name}</span>
+        {/* Self-Care, Movement & Yoga Tips Card (Task 6.7) */}
+        {(tips.selfCare || exerciseTips) && (
+          <Card className="p-4 bg-gradient-to-r from-pink-50/60 to-purple-50/40 border-pink-100 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
+                <span>✨</span>
+                <span>Movement &amp; Yoga Tips for {currentPhaseConfig.name}</span>
+              </div>
+              <span className="text-[10px] bg-white border border-pink-200 text-textMuted px-2 py-0.5 rounded-full font-medium">
+                {exerciseTips.reviewStatus}
+              </span>
             </div>
-            <p className="text-xs text-textMain leading-relaxed font-normal">
-              {tips.selfCare}
-            </p>
+
+            {tips.selfCare && (
+              <p className="text-xs text-textMain leading-relaxed font-normal">
+                {tips.selfCare}
+              </p>
+            )}
+
+            {exerciseTips && (
+              <div className="bg-white/85 rounded-xl p-3 border border-pink-100 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                  <span className="font-bold text-textMain">
+                    Recommended Intensity: <span className="text-primary">{exerciseTips.recommendedIntensity}</span>
+                  </span>
+                  <span className="text-textMuted">⏱️ {exerciseTips.bestDuration}</span>
+                </div>
+
+                <ul className="space-y-1 text-[11px] text-textMuted">
+                  {exerciseTips.yogaPoses.map((pose) => (
+                    <li key={pose.name} className="flex items-start gap-1.5">
+                      <span className="text-primary font-bold shrink-0">🧘‍♀️</span>
+                      <span>
+                        <strong className="text-textMain">{pose.name}:</strong> {pose.tip}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <p className="text-[11px] text-purple-900 bg-purple-50/70 border border-purple-100 rounded-lg px-2.5 py-1.5 leading-relaxed">
+                  <strong>🌬️ {exerciseTips.breathwork.title}:</strong> {exerciseTips.breathwork.guidance}
+                </p>
+              </div>
+            )}
+
             <div className="pt-1">
               <Link to={`/workouts?phase=${selectedPhase}`} className="block">
                 <button

@@ -16,11 +16,13 @@ import {
 } from '../utils/riskScreening';
 import { getRiskFlagDetails, REVIEW_STATUS_LABEL } from '../data/riskFlags';
 import { getConditionsForRiskFlag } from '../utils/conditionHelpers';
+import { getCycleLengthsFromPeriods, detectIrregularCycle } from '../utils/cycleCalculator';
 import { formatLocalDate } from '../utils/dateHelpers';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import BottomNav from '../components/BottomNav';
 import DisclaimerBanner from '../components/DisclaimerBanner';
+import IrregularCycleAlert from '../components/IrregularCycleAlert';
 import DoctorVisitModal from '../components/DoctorVisitModal';
 
 export default function Insights() {
@@ -244,6 +246,8 @@ export default function Insights() {
   const uniqueLoggedDays = new Set(
     dailyLogs.filter((l) => l && l.date).map((l) => formatLocalDate(l.date))
   ).size;
+  const recordedCycleLengths = getCycleLengthsFromPeriods(periods);
+  const irregularCycleStatus = detectIrregularCycle(recordedCycleLengths);
 
   // Toggle flag expansion for lifestyle self-care details
   const toggleFlagExpansion = (flagId) => {
@@ -292,6 +296,14 @@ export default function Insights() {
           This pattern check is calculated from your logged cycles and symptoms. It is meant to prepare you for helpful conversations with your gynecologist.
         </p>
       </div>
+
+      {/* Irregular Cycle Alert (Task 6.8) */}
+      {irregularCycleStatus.isIrregular && (
+        <IrregularCycleAlert
+          irregularStatus={irregularCycleStatus}
+          variant="insights"
+        />
+      )}
 
       {/* ---------------------------------------------------- */}
       {/* CASE 1: Minimum Data Gate Not Reached                */}

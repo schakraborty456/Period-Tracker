@@ -5,6 +5,7 @@ import {
   getUserProfile,
   getUserPeriods,
   getUserDailyLogs,
+  saveDailyLog,
   getUpcomingDoctorVisit,
   updateDoctorVisitStatus,
 } from '../services/firestore';
@@ -27,6 +28,9 @@ import RecentLogsCard from '../components/RecentLogsCard';
 import RedFlagEscalationCard from '../components/RedFlagEscalationCard';
 import UpcomingDoctorVisitCard from '../components/UpcomingDoctorVisitCard';
 import PhaseCountdownCard from '../components/PhaseCountdownCard';
+import WaterTrackerCard from '../components/WaterTrackerCard';
+import IrregularCycleAlert from '../components/IrregularCycleAlert';
+import ThemeToggle from '../components/ThemeToggle';
 import DoctorVisitModal from '../components/DoctorVisitModal';
 
 export default function Dashboard() {
@@ -39,6 +43,8 @@ export default function Dashboard() {
   const [isVisitModalOpen, setIsVisitModalOpen] = useState(false);
   const [editingVisit, setEditingVisit] = useState(null);
   const [prefilledReason, setPrefilledReason] = useState('');
+  const [savingWater, setSavingWater] = useState(false);
+  const [waterError, setWaterError] = useState('');
   const [loading, setLoading] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -126,6 +132,45 @@ export default function Dashboard() {
 
   // Red-flag clinical escalation detection (Task 6.2f: no period 90d, bleeding >7d, severe pain)
   const todayStr = formatLocalDate(new Date());
+  const todayLog = allLogs.find((log) => log && log.date === todayStr) || null;
+  const todayWaterGlasses =
+    typeof todayLog?.waterGlasses === 'number' ? todayLog.waterGlasses : 0;
+
+  async function handleQuickWaterSave(nextGlasses) {
+    if (!currentUser) return;
+    const prevLogs = allLogs;
+    const mergedTodayLog = {
+      flow: todayLog?.flow || 'none',
+      mood: todayLog?.mood || '',
+      symptoms: Array.isArray(todayLog?.symptoms) ? todayLog.symptoms : [],
+      painScore: todayLog?.painScore ?? null,
+      sleepHours: todayLog?.sleepHours ?? null,
+      weight: todayLog?.weight ?? null,
+      waterGlasses: nextGlasses,
+      notes: todayLog?.notes || '',
+    };
+
+    const nextAllLogs = todayLog
+      ? allLogs.map((l) => (l.date === todayStr ? { ...l, waterGlasses: nextGlasses } : l))
+      : [{ date: todayStr, ...mergedTodayLog }, ...allLogs];
+
+    setWaterError('');
+    setAllLogs(nextAllLogs);
+    setRecentLogs(nextAllLogs.slice(0, 5));
+
+    try {
+      setSavingWater(true);
+      await saveDailyLog(currentUser.uid, todayStr, mergedTodayLog);
+    } catch (err) {
+      console.error('Failed to update quick water intake:', err);
+      setAllLogs(prevLogs);
+      setRecentLogs(prevLogs.slice(0, 5));
+      setWaterError('Could not save your water update. Please try again.');
+    } finally {
+      setSavingWater(false);
+    }
+  }
+
   const redFlagEscalation = detectRedFlagEscalation({
     periods,
     dailyLogs: allLogs,
@@ -190,14 +235,17 @@ export default function Dashboard() {
               <p className="text-xs text-textMuted">Cycle & Nutrition Guide</p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={handleLogout}
-            loading={loggingOut}
-            className="text-xs !min-h-[38px] !px-3"
-          >
-            Sign Out
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button
+              variant="ghost"
+              onClick={handleLogout}
+              loading={loggingOut}
+              className="text-xs !min-h-[44px] !px-3"
+            >
+              Sign Out
+            </Button>
+          </div>
         </header>
 
         {/* Loading state */}
@@ -260,7 +308,9 @@ export default function Dashboard() {
                       Expected Period
                     </span>
                     <span className="font-bold text-primary text-sm mt-0.5 block">
-                      around {cycleSummary.nextPeriodDate}
+                      {cycleSummary.isIrregular && cycleSummary.predictedPeriodRange
+                        ? `around ${cycleSummary.predictedPeriodRange.earliestDate} – ${cycleSummary.predictedPeriodRange.latestDate}`
+                        : `around ${cycleSummary.nextPeriodDate}`}
                     </span>
                   </div>
                   <div className="bg-background rounded-xl p-3 border border-pink-100/70">
@@ -320,23 +370,12 @@ export default function Dashboard() {
               />
             )}
 
-            {/* Irregular Cycle Notice (if detected) */}
+            {/* Irregular Cycle Alert (Task 6.8) */}
             {cycleSummary?.isIrregular && (
-              <div
-                role="note"
-                className="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex items-start gap-3 shadow-xs"
-              >
-                <span className="text-lg leading-none mt-0.5">⚠️</span>
-                <div className="space-y-1">
-                  <p className="font-semibold text-amber-950 font-heading">
-                    Irregular Cycle Notice
-                  </p>
-                  <p className="text-amber-800 leading-relaxed">
-                    {cycleSummary.irregularMessage ||
-                      'Cycle variation observed. Predictions are shown as estimated ranges.'}
-                  </p>
-                </div>
-              </div>
+              <IrregularCycleAlert
+                cycleSummary={cycleSummary}
+                variant="dashboard"
+              />
             )}
 
             {/* IN-APP CYCLE PHASE COUNTDOWN & REMINDER CARD (Task 6.6) */}
@@ -353,6 +392,17 @@ export default function Dashboard() {
             <TodayNutritionCard
               phase={cycleSummary?.currentPhase || 'menstrual'}
               dietPreference={profile.dietPreference || 'non-veg'}
+            />
+
+            {/* QUICK WATER TRACKER & 7-DAY HYDRATION SUMMARY (Task 6.7) */}
+            <WaterTrackerCard
+              glasses={todayWaterGlasses}
+              onQuickSave={handleQuickWaterSave}
+              saving={savingWater}
+              error={waterError}
+              phase={cycleSummary?.currentPhase || 'menstrual'}
+              recentLogs={allLogs}
+              showWeeklyStats={true}
             />
 
             {/* RECENT DAILY LOGS & SYMPTOMS (Task 4.4) */}

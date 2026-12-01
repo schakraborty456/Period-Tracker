@@ -128,15 +128,35 @@ export function getCurrentPhase(
  */
 export function detectIrregularCycle(cycleInput) {
   if (cycleInput === undefined || cycleInput === null) {
-    return { isIrregular: false, reason: null, variation: 0, message: null };
+    return {
+      isIrregular: false,
+      reason: null,
+      variation: 0,
+      message: null,
+      minLength: null,
+      maxLength: null,
+      cyclesCount: 0,
+    };
   }
 
   const rawArray = Array.isArray(cycleInput) ? cycleInput : [cycleInput];
   const validLengths = rawArray.map(Number).filter((n) => !isNaN(n) && n > 0);
 
   if (validLengths.length === 0) {
-    return { isIrregular: false, reason: null, variation: 0, message: null };
+    return {
+      isIrregular: false,
+      reason: null,
+      variation: 0,
+      message: null,
+      minLength: null,
+      maxLength: null,
+      cyclesCount: 0,
+    };
   }
+
+  const minLen = Math.min(...validLengths);
+  const maxLen = Math.max(...validLengths);
+  const spread = validLengths.length >= 2 ? maxLen - minLen : 0;
 
   // 1. Check boundary rule (< 21 or > 38 days)
   const tooShort = validLengths.some((l) => l < 21);
@@ -146,27 +166,27 @@ export function detectIrregularCycle(cycleInput) {
     return {
       isIrregular: true,
       reason: tooShort ? 'too_short' : 'too_long',
-      variation: 0,
+      variation: spread,
       message: tooShort
         ? 'A cycle shorter than 21 days is considered irregular.'
         : 'A cycle longer than 38 days is considered irregular.',
+      minLength: minLen,
+      maxLength: maxLen,
+      cyclesCount: validLengths.length,
     };
   }
 
   // 2. Check variation rule (variation > 7 days)
-  if (validLengths.length >= 2) {
-    const minLen = Math.min(...validLengths);
-    const maxLen = Math.max(...validLengths);
-    const variation = maxLen - minLen;
-
-    if (variation > 7) {
-      return {
-        isIrregular: true,
-        reason: 'high_variation',
-        variation,
-        message: `Cycle lengths vary by ${variation} days (a variation over 7 days is considered irregular).`,
-      };
-    }
+  if (validLengths.length >= 2 && spread > 7) {
+    return {
+      isIrregular: true,
+      reason: 'high_variation',
+      variation: spread,
+      message: `Cycle lengths vary by ${spread} days (a variation over 7 days is considered irregular).`,
+      minLength: minLen,
+      maxLength: maxLen,
+      cyclesCount: validLengths.length,
+    };
   }
 
   return {
@@ -174,6 +194,29 @@ export function detectIrregularCycle(cycleInput) {
     reason: null,
     variation: 0,
     message: null,
+    minLength: minLen,
+    maxLength: maxLen,
+    cyclesCount: validLengths.length,
+  };
+}
+
+/**
+ * Calculates an estimated date window around a predicted period date
+ * when cycle lengths are irregular (Task 6.8).
+ *
+ * @param {string|Date} predictedDate - 'YYYY-MM-DD'
+ * @param {number} [variation=0] - Recorded min-max variation in days
+ * @returns {{ earliestDate: string, latestDate: string, marginDays: number } | null}
+ */
+export function getIrregularPredictionRange(predictedDate, variation = 0) {
+  if (!predictedDate) return null;
+  const numericVariation = Number(variation) || 0;
+  const marginDays = Math.min(7, Math.max(3, Math.ceil((numericVariation || 6) / 2)));
+
+  return {
+    earliestDate: formatLocalDate(subLocalDays(predictedDate, marginDays)),
+    latestDate: formatLocalDate(addLocalDays(predictedDate, marginDays)),
+    marginDays,
   };
 }
 
@@ -405,6 +448,10 @@ export function calculateCycleSummary(
     cycleHistory.length > 0 ? cycleHistory : [cycle]
   );
 
+  const predictedPeriodRange = irregularStatus.isIrregular
+    ? getIrregularPredictionRange(nextPeriodDate, irregularStatus.variation)
+    : null;
+
   return {
     cycleDay,
     currentPhase,
@@ -425,6 +472,9 @@ export function calculateCycleSummary(
     irregularReason: irregularStatus.reason,
     irregularMessage: irregularStatus.message,
     cycleVariation: irregularStatus.variation,
+    cycleMinLength: irregularStatus.minLength,
+    cycleMaxLength: irregularStatus.maxLength,
+    predictedPeriodRange,
   };
 }
 

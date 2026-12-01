@@ -459,3 +459,156 @@ export function getWorkoutsBySymptom(symptomTag) {
   return WORKOUT_ROUTINES.filter((w) => w.symptomTag === symptomTag);
 }
 
+/**
+ * Phase-specific yoga, breathwork, and gentle exercise tips (Task 6.7).
+ * Framed strictly for comfort and wellbeing; marked "Needs expert review".
+ */
+export const PHASE_YOGA_EXERCISE_TIPS = {
+  menstrual: {
+    phase: 'menstrual',
+    phaseName: 'Menstrual Phase',
+    focus: 'Restorative movement, gentle pelvic warmth & comfort',
+    recommendedIntensity: 'Light / Restorative',
+    bestDuration: '10–15 min',
+    reviewStatus: WORKOUT_REVIEW_STATUS,
+    yogaPoses: [
+      {
+        name: 'Child’s Pose (Balasana)',
+        tip: 'Use a pillow under your belly or forehead; may help ease lower back and pelvic discomfort.',
+      },
+      {
+        name: 'Reclining Butterfly (Supta Baddha Konasana)',
+        tip: 'Rest pillows under each knee to soften inner thigh and pelvic tension.',
+      },
+      {
+        name: 'Cat-Cow Stretch (Marjaryasana-Bitilasana)',
+        tip: 'Move slowly with deep belly breaths to gently mobilize stiffness in the lower spine.',
+      },
+    ],
+    breathwork: {
+      title: 'Slow 4–6 Belly Breathing',
+      guidance:
+        'Place warm palms over your lower abdomen. Inhale softly through the nose for 4 seconds and exhale slowly for 6 seconds to calm muscle tension.',
+    },
+    caution:
+      'Skip intense core straining or exhausting cardio on heavy flow days. Stop immediately if you feel dizziness or sharp pain.',
+  },
+  follicular: {
+    phase: 'follicular',
+    phaseName: 'Follicular Phase',
+    focus: 'Mobility flow, light cardio & joyful energy building',
+    recommendedIntensity: 'Light to Moderate',
+    bestDuration: '15–20 min',
+    reviewStatus: WORKOUT_REVIEW_STATUS,
+    yogaPoses: [
+      {
+        name: 'Surya Namaskar (Gentle Sun Salutations)',
+        tip: 'Flow smoothly at your own breath pace to warm up joints and boost morning vitality.',
+      },
+      {
+        name: 'Low Lunge Hip Opener (Anjaneyasana)',
+        tip: 'Gently stretches tight hip flexors and opens your chest after desk hours.',
+      },
+      {
+        name: 'Standing Side Stretch',
+        tip: 'Opens ribcage space and supports steady posture as energy gradually rises.',
+      },
+    ],
+    breathwork: {
+      title: 'Energizing Even Breath (Sama Vritti)',
+      guidance:
+        'Inhale for 4 counts and exhale smoothly for 4 counts before movement to build steady focus and coordination.',
+    },
+    caution:
+      'Warm up your joints for 2–3 minutes before adding brisk walking or bodyweight strength.',
+  },
+  ovulation: {
+    phase: 'ovulation',
+    phaseName: 'Ovulation Phase',
+    focus: 'Balance, rhythmic stamina & gentle strength stability',
+    recommendedIntensity: 'Moderate',
+    bestDuration: '15–20 min',
+    reviewStatus: WORKOUT_REVIEW_STATUS,
+    yogaPoses: [
+      {
+        name: 'Warrior II (Virabhadrasana II)',
+        tip: 'Builds steady lower-body endurance while opening the hips and chest.',
+      },
+      {
+        name: 'Tree Pose (Vrikshasana)',
+        tip: 'Supports single-leg equilibrium and calm concentration.',
+      },
+      {
+        name: 'Glute Bridges & Gentle Core Holds',
+        tip: 'Strengthens pelvic support muscles without straining the lower spine.',
+      },
+    ],
+    breathwork: {
+      title: 'Cooling Alternate-Nostril Breathing (Nadi Shodhana)',
+      guidance:
+        'Take 5–6 unhurried rounds after exercise to balance body warmth and leave your nervous system steady.',
+    },
+    caution:
+      'Stay well hydrated during brisk movement; if you notice mild mid-cycle pelvic twinges, switch to gentle walking or stretching.',
+  },
+  luteal: {
+    phase: 'luteal',
+    phaseName: 'Luteal Phase',
+    focus: 'Grounding yoga, easing bloating & pre-period calming',
+    recommendedIntensity: 'Gentle to Moderate',
+    bestDuration: '10–18 min',
+    reviewStatus: WORKOUT_REVIEW_STATUS,
+    yogaPoses: [
+      {
+        name: 'Legs-Up-the-Wall (Viparita Karani)',
+        tip: 'Resting with legs supported up a wall may help ease heavy legs and premenstrual discomfort.',
+      },
+      {
+        name: 'Wind-Relieving Pose (Pavanamuktasana)',
+        tip: 'Hugging one knee at a time toward the chest may help ease bloating and sluggish digestion.',
+      },
+      {
+        name: 'Seated Forward Butterfly',
+        tip: 'Encourages gentle inner-hip release and unwinds upper-body tension before sleep.',
+      },
+    ],
+    breathwork: {
+      title: 'Humming Bee Breath (Bhramari)',
+      guidance:
+        'Inhale deeply through your nose and exhale with a soft, soothing hum for 5 rounds to ease irritability and unwind.',
+    },
+    caution:
+      'Honor lower stamina closer to your period. Prefer brisk evening walks, stretching, and extra rest if fatigue sets in.',
+  },
+};
+
+/**
+ * Returns phase-specific exercise and yoga guidance.
+ * Falls back to menstrual guidance if phase is unrecognized.
+ *
+ * @param {string} phase - 'menstrual' | 'follicular' | 'ovulation' | 'luteal'
+ * @returns {object}
+ */
+export function getPhaseExerciseTips(phase) {
+  return PHASE_YOGA_EXERCISE_TIPS[phase] || PHASE_YOGA_EXERCISE_TIPS.menstrual;
+}
+
+/**
+ * Parses a pose duration text (e.g. '3 minutes', '1.5 minutes', '45 seconds') into whole seconds.
+ *
+ * @param {string} durationText
+ * @returns {number} Duration in seconds (default 180)
+ */
+export function parsePoseDurationSeconds(durationText) {
+  if (!durationText || typeof durationText !== 'string') return 180;
+  const match = durationText.match(/([\d.]+)\s*(min|minute|minutes|sec|second|seconds)/i);
+  if (!match) return 180;
+  const value = Number(match[1]);
+  if (Number.isNaN(value) || value <= 0) return 180;
+  const unit = match[2].toLowerCase();
+  if (unit.startsWith('sec')) {
+    return Math.round(value);
+  }
+  return Math.round(value * 60);
+}
+
