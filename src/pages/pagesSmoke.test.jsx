@@ -145,6 +145,9 @@ vi.mock('../services/firestore', () => ({
 
 vi.mock('../services/ai', () => ({
   askAssistant: vi.fn().mockResolvedValue('Mock assistant answer.'),
+  generatePatternInsights: vi.fn().mockResolvedValue('- Mock AI pattern insight.\nThis is general information, not medical advice.'),
+  sanitizePatternSummary: vi.fn((s) => s),
+  buildPatternInsightsPrompt: vi.fn(() => ''),
   MAX_QUESTION_CHARS: 600,
   MAX_HISTORY_TURNS: 6,
   AI_MODEL_NAME: 'gemini-2.5-flash',

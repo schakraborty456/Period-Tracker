@@ -290,23 +290,195 @@ export async function askAssistant({ question, context, history } = {}) {
       result = await model.generateContent(promptText);
     }
 
-    let answer = '';
-    if (result && result.response) {
-      answer = typeof result.response.text === 'function' ? result.response.text() : result.response.text;
-    } else if (result && typeof result.text === 'function') {
-      answer = result.text();
-    } else if (result && result.text) {
-      answer = result.text;
-    }
+    return extractAiResponseText(result);
+  } catch (err) {
+    throw normalizeAIError(err);
+  }
+}
 
-    const trimmedAnswer = (answer || '').trim();
-    if (!trimmedAnswer) {
-      const emptyErr = new Error('Model returned an empty response.');
-      emptyErr.code = 'unknown';
-      throw normalizeAIError(emptyErr);
-    }
+/**
+ * Extracts and validates trimmed text from a Gemini SDK response object.
+ *
+ * @param {any} result
+ * @returns {string}
+ */
+function extractAiResponseText(result) {
+  let answer = '';
+  if (result && result.response) {
+    answer = typeof result.response.text === 'function' ? result.response.text() : result.response.text;
+  } else if (result && typeof result.text === 'function') {
+    answer = result.text();
+  } else if (result && result.text) {
+    answer = result.text;
+  }
 
-    return trimmedAnswer;
+  const trimmed = (answer || '').trim();
+  if (!trimmed) {
+    const emptyErr = new Error('Model returned an empty response.');
+    emptyErr.code = 'unknown';
+    throw normalizeAIError(emptyErr);
+  }
+
+  return trimmed;
+}
+
+/**
+ * Sanitizes a deterministic pattern summary payload before sending to Gemini
+ * for pattern narration (Task 7.1). Strictly strips PII and raw dates.
+ *
+ * @param {any} summary
+ * @returns {object|null}
+ */
+export function sanitizePatternSummary(summary) {
+  if (!summary || typeof summary !== 'object' || Array.isArray(summary)) {
+    return null;
+  }
+
+  const sanitized = {};
+
+  if (typeof summary.totalLogs === 'number' && Number.isInteger(summary.totalLogs) && summary.totalLogs > 0) {
+    sanitized.totalLogs = Math.min(365, summary.totalLogs);
+  }
+  if (typeof summary.cyclesCovered === 'number' && Number.isInteger(summary.cyclesCovered) && summary.cyclesCovered >= 0) {
+    sanitized.cyclesCovered = Math.min(50, summary.cyclesCovered);
+  }
+  if (typeof summary.dietPreference === 'string' && VALID_DIETS.includes(summary.dietPreference.toLowerCase())) {
+    sanitized.dietPreference = summary.dietPreference.toLowerCase();
+  }
+
+  if (Array.isArray(summary.topSymptoms)) {
+    sanitized.topSymptoms = summary.topSymptoms
+      .filter((s) => s && typeof s.id === 'string' && /^[a-zA-Z0-9_]{1,40}$/.test(s.id))
+      .slice(0, 6)
+      .map((s) => ({
+        id: s.id,
+        count: Number(s.count) || 0,
+        ...(typeof s.topPhase === 'string' && VALID_PHASES.includes(s.topPhase) ? { topPhase: s.topPhase } : {}),
+        ...(typeof s.avgDaysBeforePeriod === 'number' && !Number.isNaN(s.avgDaysBeforePeriod)
+          ? { avgDaysBeforePeriod: s.avgDaysBeforePeriod }
+          : {}),
+      }));
+  }
+
+  if (Array.isArray(summary.prePeriodPatterns)) {
+    sanitized.prePeriodPatterns = summary.prePeriodPatterns
+      .filter((p) => p && typeof p.id === 'string' && /^[a-zA-Z0-9_]{1,40}$/.test(p.id))
+      .slice(0, 4)
+      .map((p) => ({
+        id: p.id,
+        type: p.type === 'mood' ? 'mood' : 'symptom',
+        count: Number(p.count) || 0,
+        avgDaysBeforePeriod: Number(p.avgDaysBeforePeriod) || 0,
+      }));
+  }
+
+  if (Array.isArray(summary.moodPatterns)) {
+    sanitized.moodPatterns = summary.moodPatterns
+      .filter((m) => m && typeof m.id === 'string' && /^[a-zA-Z0-9_]{1,40}$/.test(m.id))
+      .slice(0, 4)
+      .map((m) => ({
+        id: m.id,
+        count: Number(m.count) || 0,
+        ...(typeof m.topPhase === 'string' && VALID_PHASES.includes(m.topPhase) ? { topPhase: m.topPhase } : {}),
+      }));
+  }
+
+  if (summary.phasePainSummary && typeof summary.phasePainSummary === 'object') {
+    const pps = {};
+    if (typeof summary.phasePainSummary.overallAvgPain === 'number') {
+      pps.overallAvgPain = summary.phasePainSummary.overallAvgPain;
+    }
+    if (
+      typeof summary.phasePainSummary.peakPainPhase === 'string' &&
+      VALID_PHASES.includes(summary.phasePainSummary.peakPainPhase)
+    ) {
+      pps.peakPainPhase = summary.phasePainSummary.peakPainPhase;
+    }
+    if (Object.keys(pps).length > 0) {
+      sanitized.phasePainSummary = pps;
+    }
+  }
+
+  if (summary.habitAverages && typeof summary.habitAverages === 'object') {
+    const ha = {};
+    if (typeof summary.habitAverages.avgWaterGlasses === 'number') {
+      ha.avgWaterGlasses = summary.habitAverages.avgWaterGlasses;
+    }
+    if (typeof summary.habitAverages.avgSleepHours === 'number') {
+      ha.avgSleepHours = summary.habitAverages.avgSleepHours;
+    }
+    if (Object.keys(ha).length > 0) {
+      sanitized.habitAverages = ha;
+    }
+  }
+
+  return Object.keys(sanitized).length > 0 ? sanitized : null;
+}
+
+/**
+ * System prompt for AI log pattern summarization (Task 7.1).
+ *
+ * @param {'en'|'bn'} [language='en']
+ * @returns {string}
+ */
+export function buildPatternInsightsPrompt(language = 'en') {
+  const conditions = getAllConditions();
+  const conditionsManifest = conditions
+    .map((c) => `- [${c.title}](/conditions/${c.id})`)
+    .join('\n');
+  const langInstruction =
+    language === 'bn'
+      ? 'Write the entire response in warm, natural Bengali (Bangla).'
+      : 'Write the entire response in warm, clear English.';
+
+  return `You are a gentle menstrual wellness pattern narrator, NOT a doctor.
+
+CORE RULES:
+1. GROUNDED ONLY IN NUMBERS: Summarize ONLY the aggregated log pattern statistics provided. Do NOT predict future period dates, calculate cycle dates, or invent symptoms not present in the summary.
+2. EXAMPLE STYLE: Describe recurring timing naturally when present in the numbers (e.g., "Your logs show bloating and cravings often appear around 3 days before your period starts" or "Energy dips tend to show up during your luteal phase").
+3. STRICTLY NON-DIAGNOSTIC: Never diagnose conditions or say "you have X". Focus on gentle self-observation and day-to-day comfort (food, water, sleep, rest, light movement).
+4. ZERO MEDICINES & BANNED WORDS: Never mention medicines, painkillers, pills, herbs, dosages, or words like "cure", "curative", "treatment for", "prescribe", "medication", or "dosage". Phrase any comfort suggestions as actions that "may help ease discomfort".
+5. FORMAT: Give 3 to 4 short bullet points (using "-" bullets), concise and encouraging.
+6. ${langInstruction}
+7. VERIFIED CONDITIONS LIBRARY CITATIONS (only if helpful):
+${conditionsManifest}
+8. MANDATORY CLOSING: End with a short standalone line noting this is general pattern information, not medical advice.`;
+}
+
+/**
+ * Generates AI-narrated lifestyle & timing pattern insights from sanitized,
+ * deterministic log aggregates (Task 7.1).
+ *
+ * @param {object} params
+ * @param {object} params.patternSummary Aggregate payload from buildPatternPayloadForAi()
+ * @param {'en'|'bn'} [params.language='en']
+ * @returns {Promise<string>}
+ */
+export async function generatePatternInsights({ patternSummary, language = 'en' } = {}) {
+  const sanitized = sanitizePatternSummary(patternSummary);
+  if (!sanitized || !sanitized.totalLogs) {
+    const inputErr = new Error('More logged days are needed to summarize your patterns.');
+    inputErr.code = 'invalid-input';
+    throw normalizeAIError(inputErr);
+  }
+
+  try {
+    const model = getGenerativeModel(ai, {
+      model: AI_MODEL_NAME,
+      systemInstruction: buildPatternInsightsPrompt(language === 'bn' ? 'bn' : 'en'),
+      generationConfig: {
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
+      },
+    });
+
+    const promptText = `Aggregated menstrual wellness log patterns (zero PII, zero raw dates):\n${JSON.stringify(
+      sanitized,
+      null,
+      2
+    )}\n\nPlease summarize the key timing, mood, and habit observations in 3-4 short bullets.`;
+
+    const result = await model.generateContent(promptText);
+    return extractAiResponseText(result);
   } catch (err) {
     throw normalizeAIError(err);
   }

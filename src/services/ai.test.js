@@ -8,6 +8,9 @@ import {
   askAssistant,
   normalizeAIError,
   sanitizeContext,
+  sanitizePatternSummary,
+  buildPatternInsightsPrompt,
+  generatePatternInsights,
 } from './ai';
 import { getAllConditions } from '../data/conditions';
 import { RISK_FLAGS } from '../data/riskFlags';
@@ -615,6 +618,87 @@ describe('src/services/ai.js - AI Service, Sanitization & Input Limits', () => {
       });
 
       vi.restoreAllMocks();
+    });
+  });
+
+  describe('AI Pattern Insights Service (Task 7.1)', () => {
+    it('sanitizePatternSummary removes PII, raw dates, and arbitrary keys', () => {
+      const cleaned = sanitizePatternSummary({
+        name: 'Aditi',
+        email: 'aditi@example.com',
+        uid: 'user-999',
+        notes: 'Private note',
+        lastPeriodStart: '2026-10-01',
+        totalLogs: 12,
+        cyclesCovered: 2,
+        dietPreference: 'VEG',
+        topSymptoms: [
+          { id: 'bloating', count: 5, topPhase: 'luteal', avgDaysBeforePeriod: 3, rawDate: '2026-10-20' },
+          { id: '<script>', count: 1 },
+        ],
+        prePeriodPatterns: [
+          { id: 'cravings', type: 'symptom', count: 3, avgDaysBeforePeriod: 3 },
+        ],
+        habitAverages: { avgWaterGlasses: 7.2, avgSleepHours: 7.5 },
+      });
+
+      expect(cleaned).toEqual({
+        totalLogs: 12,
+        cyclesCovered: 2,
+        dietPreference: 'veg',
+        topSymptoms: [{ id: 'bloating', count: 5, topPhase: 'luteal', avgDaysBeforePeriod: 3 }],
+        prePeriodPatterns: [{ id: 'cravings', type: 'symptom', count: 3, avgDaysBeforePeriod: 3 }],
+        habitAverages: { avgWaterGlasses: 7.2, avgSleepHours: 7.5 },
+      });
+      const serialized = JSON.stringify(cleaned);
+      expect(serialized).not.toContain('Aditi');
+      expect(serialized).not.toContain('2026-10');
+      expect(serialized).not.toContain('script');
+    });
+
+    it('buildPatternInsightsPrompt enforces non-diagnostic guardrails and requested language', () => {
+      const enPrompt = buildPatternInsightsPrompt('en');
+      expect(enPrompt).toContain('NOT a doctor');
+      expect(enPrompt).toContain('Do NOT predict future period dates');
+      expect(enPrompt).toContain('may help ease discomfort');
+      expect(enPrompt).toContain('/conditions/pcos');
+      expect(enPrompt).toContain('clear English');
+
+      const bnPrompt = buildPatternInsightsPrompt('bn');
+      expect(bnPrompt).toContain('Bengali (Bangla)');
+    });
+
+    it('generatePatternInsights calls Gemini with sanitized summary and returns trimmed bullets', async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        response: {
+          text: () => '- Bloating often appears 3 days before your period.\nThis is general information, not medical advice.',
+        },
+      });
+
+      const result = await generatePatternInsights({
+        patternSummary: {
+          totalLogs: 10,
+          cyclesCovered: 2,
+          name: 'ShouldBeStripped',
+          prePeriodPatterns: [{ id: 'bloating', type: 'symptom', count: 3, avgDaysBeforePeriod: 3 }],
+        },
+        language: 'en',
+      });
+
+      expect(mockGetGenerativeModel).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ model: AI_MODEL_NAME })
+      );
+      const passedPrompt = mockGenerateContent.mock.calls[0][0];
+      expect(passedPrompt).not.toContain('ShouldBeStripped');
+      expect(passedPrompt).toContain('bloating');
+      expect(result).toContain('Bloating often appears 3 days before your period');
+    });
+
+    it('throws normalized invalid-input error when patternSummary is missing or empty', async () => {
+      await expect(generatePatternInsights({ patternSummary: null })).rejects.toMatchObject({
+        code: 'invalid-input',
+      });
     });
   });
 });

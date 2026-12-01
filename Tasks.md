@@ -83,7 +83,7 @@ Work in order. One task at a time. Tick the box when done and update Memory.md.
 - [x] (5) Re-verify the model name against the Firebase AI Logic supported models page
 
 ## Phase 7: Version 3
-- [ ] 7.1 AI pattern insights from logs
+- [x] 7.1 AI pattern insights from logs
 - [ ] 7.2 AI daily smart tip on the Dashboard
 - [ ] 7.3 Myths vs facts and hygiene guide
 - [ ] 7.4 Private / discreet mode

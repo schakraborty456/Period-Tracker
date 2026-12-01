@@ -25,6 +25,7 @@ import BottomNav from '../components/BottomNav';
 import DisclaimerBanner from '../components/DisclaimerBanner';
 import IrregularCycleAlert from '../components/IrregularCycleAlert';
 import DoctorVisitModal from '../components/DoctorVisitModal';
+import AiPatternInsightsCard from '../components/AiPatternInsightsCard';
 
 export default function Insights() {
   const { currentUser } = useAuth();
@@ -633,6 +634,17 @@ export default function Insights() {
           )}
         </div>
       )}
+
+      {/* AI Pattern Insights from Logs (Task 7.1) */}
+      <AiPatternInsightsCard
+        userId={currentUser?.uid}
+        profile={profile}
+        periods={periods}
+        dailyLogs={dailyLogs}
+        onConsentGranted={() =>
+          setProfile((prev) => ({ ...(prev || {}), aiConsent: true }))
+        }
+      />
 
       {/* Consent Review / Revoke Option */}
       <div className="pt-2 text-center">

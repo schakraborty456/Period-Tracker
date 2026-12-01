@@ -140,7 +140,36 @@
   },
   "insights": {
     "title": "Cycle Insights",
-    "subtitle": "Rule-based health screening & pattern alerts"
+    "subtitle": "Rule-based health screening & pattern alerts",
+    "aiPatterns": {
+      "badge": "Wellness Trends",
+      "title": "AI Pattern Insights from Logs",
+      "subtitle": "Spots timing and habit patterns across your daily logs — not a medical diagnosis",
+      "logsAnalyzed": "Based on {{count}} logged days",
+      "needMoreDataTitle": "Log a few more days for AI Pattern Insights",
+      "needMoreDataBody": "Track at least {{min}} days of symptoms, moods, or hydration so we can spot helpful timing patterns (e.g., symptoms appearing a few days before your period).",
+      "logsProgress": "{{current}} / {{min}} days logged",
+      "logNowCta": "Add Daily Log →",
+      "prePeriodHeader": "Recurring before-period timing",
+      "prePeriodItem": "{{name}} often appears ~{{days}} days before your period ({{count}}x)",
+      "topMoodLabel": "Common mood",
+      "peakPainLabel": "Higher discomfort phase",
+      "avgWaterLabel": "Avg hydration",
+      "avgSleepLabel": "Avg sleep",
+      "glassesPerDay": "{{count}} glasses/day",
+      "hoursPerNight": "{{count}} hrs/night",
+      "generateButton": "Summarize Patterns with AI",
+      "refreshButton": "Refresh AI Summary",
+      "generatingButton": "Analyzing Your Log Trends...",
+      "consentPromptTitle": "AI Consent Needed to Summarize Patterns",
+      "consentPromptBody": "Review our Google processing disclosure once to enable personalized AI summaries of your non-identifying log totals.",
+      "consentButton": "Review & Enable AI Summary",
+      "aiSummaryHeading": "Your Personalized Log Takeaways",
+      "updatedNote": "Updated from {{count}} logged days • Zero personal notes or dates shared",
+      "limitReached": "You have reached today's AI question limit. Deterministic trends remain visible above.",
+      "errorFallback": "Could not load an AI summary right now. Your deterministic log trends remain available above.",
+      "disclaimer": "General pattern observation only, not a diagnosis or medical advice."
+    }
   },
   "conditions": {
     "title": "Conditions Library",

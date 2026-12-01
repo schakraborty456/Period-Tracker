@@ -238,6 +238,12 @@ Operates with **zero paid or server-side services** (push & email notifications 
 - **State, Typography & Controls (`src/context/LanguageContext.jsx`, `src/hooks/useLanguage.js`, `src/components/LanguageToggle.jsx`)**:
   Persists `'en' | 'bn'` in `localStorage` (`period_tracker_language`), syncs `<html lang="en|bn">` (activating `Noto Sans Bengali` typography), and wires UI navigation, phase badges, disclaimers, headers, and controls across all core screens (`Dashboard`, `Log`, `Tips`, `History`, `Workouts`, `Insights`, `Conditions`, `Assistant`, `Settings`, `Login`, `Signup`).
 
+## 5.9 AI Pattern Insights from Logs (Task 7.1)
+- **Deterministic Aggregation (`src/utils/patternInsights.js`)**:
+  `analyzeLogPatterns` maps daily logs onto cycle phases and pre-period offsets (`1–7` days before next period) using local dates, gating at `MIN_PATTERN_LOGS = 5` logged days. `buildPatternPayloadForAi` emits strict zero-PII, zero-dates numeric/symptom aggregates.
+- **Consent-Gated Summarization (`src/services/ai.js`, `src/components/AiPatternInsightsCard.jsx`)**:
+  Rendered on `src/pages/Insights.jsx`, combining instant offline deterministic trend tiles with opt-in (`aiConsent`) Gemini pattern narration (`generatePatternInsights`) shared under `aiUsage` rate-limiting and cached per user/language in `localStorage`.
+
 ## 6. AI Flow & Architecture (Version 2 - Task 6.3 onward)
 
 > [!IMPORTANT]
