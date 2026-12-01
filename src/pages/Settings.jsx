@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
+import { useLanguage } from '../hooks/useLanguage';
 import {
   getUserProfile,
   saveUserProfile,
@@ -17,6 +18,7 @@ import DisclaimerBanner from '../components/DisclaimerBanner';
 export default function Settings() {
   const { currentUser, logout, deleteAccount } = useAuth();
   const { theme, resolvedTheme, setTheme } = useTheme();
+  const { language: activeLanguage, setLanguage: setAppLanguage, t } = useLanguage();
   const navigate = useNavigate();
 
   // Profile Form State
@@ -25,7 +27,7 @@ export default function Settings() {
   const [dietPreference, setDietPreference] = useState('non-veg');
   const [cycleLength, setCycleLength] = useState(28);
   const [periodLength, setPeriodLength] = useState(5);
-  const [language, setLanguage] = useState('en');
+  const [language, setLanguage] = useState(activeLanguage || 'en');
   const [aiConsent, setAiConsent] = useState(false);
   const [riskConsent, setRiskConsent] = useState(false);
 
@@ -171,7 +173,7 @@ export default function Settings() {
             </Link>
             <div>
               <h1 className="text-lg font-bold font-heading text-textMain leading-tight">
-                Settings & Privacy
+                {t('settings.title')}
               </h1>
               <p className="text-xs text-textMuted truncate max-w-[220px]">
                 {currentUser?.email}
@@ -296,19 +298,28 @@ export default function Settings() {
                   />
                 </div>
 
-                {/* Language preference */}
-                <div className="space-y-1 pt-1">
-                  <label className="block text-xs font-semibold text-textMain">
-                    Preferred Language
+                {/* Language preference (Task 6.1: English & Bangla) */}
+                <div className="space-y-1.5 pt-1">
+                  <label
+                    htmlFor="settings-language-select"
+                    className="block text-xs font-semibold text-textMain"
+                  >
+                    {t('settings.languageLabel')}
                   </label>
                   <select
+                    id="settings-language-select"
                     value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full text-xs p-2.5 rounded-xl border border-pink-100 bg-background text-textMain focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+                    onChange={(e) => {
+                      const nextLang = e.target.value;
+                      setLanguage(nextLang);
+                      setAppLanguage(nextLang);
+                    }}
+                    className="w-full min-h-[44px] text-xs p-2.5 rounded-xl border border-pink-100 bg-background text-textMain focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
                   >
-                    <option value="en">English</option>
-                    <option value="bn">Bengali (বাংলা) - Preview</option>
+                    <option value="en">{t('common.english')}</option>
+                    <option value="bn">{t('common.bangla')}</option>
                   </select>
+                  <p className="text-[11px] text-textMuted">{t('settings.languageHint')}</p>
                 </div>
               </div>
 
@@ -320,7 +331,7 @@ export default function Settings() {
                   loading={saving}
                   className="shadow-xs"
                 >
-                  Save Profile Changes
+                  {t('settings.saveChanges')}
                 </Button>
               </div>
             </Card>
@@ -406,7 +417,7 @@ export default function Settings() {
                 <div className="flex items-center gap-2">
                   <span className="text-lg">🎨</span>
                   <h2 className="text-sm font-bold font-heading text-textMain uppercase tracking-wider">
-                    Appearance &amp; Theme
+                    {t('settings.appearanceSection')}
                   </h2>
                 </div>
                 <span className="text-[10px] font-semibold text-primary bg-primary-soft px-2 py-0.5 rounded-full">
@@ -415,14 +426,14 @@ export default function Settings() {
               </div>
 
               <p className="text-xs text-textMuted leading-relaxed">
-                Choose your preferred display theme. Changes apply immediately on this device.
+                {t('settings.appearanceDesc')}
               </p>
 
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 'light', label: 'Light', icon: '☀️' },
-                  { id: 'dark', label: 'Dark', icon: '🌙' },
-                  { id: 'system', label: 'System', icon: '💻' },
+                  { id: 'light', label: t('settings.lightTheme'), icon: '☀️' },
+                  { id: 'dark', label: t('settings.darkTheme'), icon: '🌙' },
+                  { id: 'system', label: t('settings.systemTheme'), icon: '💻' },
                 ].map((opt) => {
                   const isSelected = theme === opt.id;
                   return (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useLanguage } from '../hooks/useLanguage';
 import { getUserProfile, getUserPeriods } from '../services/firestore';
 import { calculateCycleSummary, getCycleLengthsFromPeriods } from '../utils/cycleCalculator';
 import {
@@ -19,6 +20,7 @@ import DisclaimerBanner from '../components/DisclaimerBanner';
 
 export default function Workouts() {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [loading, setLoading] = useState(true);
@@ -185,15 +187,15 @@ export default function Workouts() {
       <header className="space-y-1">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold font-heading text-textMain flex items-center gap-2">
-            <span>Home Workouts</span>
+            <span>{t('workouts.title')}</span>
             <span className="text-xl">🧘‍♀️</span>
           </h1>
           <span className="text-[10px] font-semibold text-textMuted bg-white px-2.5 py-1 rounded-full border border-pink-100 shadow-xs">
-            {WORKOUT_REVIEW_STATUS}
+            {t('common.needsExpertReview')}
           </span>
         </div>
         <p className="text-xs text-textMuted leading-relaxed">
-          10–20 minute gentle home routines tailored by cycle phase and symptom relief.
+          {t('workouts.subtitle')}
         </p>
       </header>
 

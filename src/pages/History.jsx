@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useLanguage } from '../hooks/useLanguage';
 import {
   getUserProfile,
   getUserPeriods,
@@ -20,6 +21,7 @@ import DisclaimerBanner from '../components/DisclaimerBanner';
 
 export default function History() {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -72,10 +74,10 @@ export default function History() {
             </Link>
             <div>
               <h1 className="text-lg font-bold font-heading text-textMain leading-tight">
-                Cycle History &amp; Trends
+                {t('history.title')}
               </h1>
               <p className="text-xs text-textMuted">
-                Monthly phase calendar &amp; cycle length graph
+                {t('history.subtitle')}
               </p>
             </div>
           </div>

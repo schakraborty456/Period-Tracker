@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../hooks/useLanguage';
 
 /**
  * DisclaimerBanner component
@@ -12,6 +13,7 @@ export default function DisclaimerBanner({
   variant = 'card',
   className = '',
 }) {
+  const { t } = useLanguage();
   const isFooter = variant === 'footer';
 
   return (
@@ -33,7 +35,7 @@ export default function DisclaimerBanner({
             Medical Disclaimer & Information Notice
           </p>
           <p className="leading-relaxed text-[11px] text-textMuted">
-            This app provides general information only and is not a substitute for professional medical advice. If you have severe pain, very heavy bleeding, or missed periods, please consult a doctor.
+            {t('disclaimer.full')}
           </p>
           <p className="leading-relaxed text-[10px] text-textMuted/80 pt-0.5">
             Predictions are estimates based on mathematical cycle formulas, not guarantees. Nutrition tips are static reference suggestions currently marked as <em>needs expert review</em>.

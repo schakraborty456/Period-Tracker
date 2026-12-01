@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useLanguage } from '../hooks/useLanguage';
 import Card from '../components/Card';
 import BottomNav from '../components/BottomNav';
 import DisclaimerBanner from '../components/DisclaimerBanner';
@@ -40,6 +41,7 @@ const CATEGORY_STYLES = {
 
 export default function Conditions() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
@@ -73,10 +75,10 @@ export default function Conditions() {
             <div>
               <h1 className="text-lg font-bold font-heading text-textMain flex items-center gap-1.5">
                 <span>📚</span>
-                <span>Conditions Library</span>
+                <span>{t('conditions.title')}</span>
               </h1>
               <p className="text-[11px] text-textMuted">
-                Educational reference guides & comfort care
+                {t('conditions.subtitle')}
               </p>
             </div>
           </div>

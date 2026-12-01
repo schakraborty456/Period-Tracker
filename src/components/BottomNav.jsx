@@ -1,13 +1,16 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useLanguage } from '../hooks/useLanguage';
 
 export default function BottomNav() {
+  const { t } = useLanguage();
+
   const navItems = [
-    { label: 'Home', path: '/', icon: '🌸' },
-    { label: 'Log', path: '/log', icon: '📝' },
-    { label: 'Insights', path: '/insights', icon: '🔍' },
-    { label: 'Tips', path: '/tips', icon: '🥗' },
-    { label: 'Settings', path: '/settings', icon: '⚙️' },
+    { label: t('nav.home'), path: '/', icon: '🌸' },
+    { label: t('nav.log'), path: '/log', icon: '📝' },
+    { label: t('nav.insights'), path: '/insights', icon: '🔍' },
+    { label: t('nav.tips'), path: '/tips', icon: '🥗' },
+    { label: t('nav.settings'), path: '/settings', icon: '⚙️' },
   ];
 
   return (

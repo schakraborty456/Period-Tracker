@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useLanguage } from '../hooks/useLanguage';
 import {
   getUserProfile,
   getUserPeriods,
@@ -48,6 +49,7 @@ const FRIENDLY_ERROR_MESSAGES = {
 
 export default function Assistant() {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
 
   // Chat messages stored ONLY in React state (zero persistence)
   const [messages, setMessages] = useState([]);
@@ -374,13 +376,13 @@ export default function Assistant() {
             <div>
               <div className="flex items-center gap-1.5">
                 <h1 className="text-base font-bold font-heading text-textMain">
-                  AI Assistant
+                  {t('assistant.title')}
                 </h1>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-100 text-primary font-semibold">
                   Preview
                 </span>
               </div>
-              <p className="text-[11px] text-textMuted">Cycle &amp; Nutrition Guide</p>
+              <p className="text-[11px] text-textMuted">{t('common.appSubtitle')}</p>
             </div>
           </div>
 
@@ -389,7 +391,7 @@ export default function Assistant() {
             onClick={handleNewChat}
             className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold text-textMuted hover:text-textMain bg-white border border-pink-100 hover:border-primary/40 transition-colors shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
           >
-            New chat
+            {t('assistant.newChat')}
           </button>
         </div>
 
@@ -399,7 +401,7 @@ export default function Assistant() {
             <div className="flex items-center gap-1.5 text-textMuted">
               <span aria-hidden="true">ℹ️</span>
               <span className="font-medium text-textMain">
-                General information, not medical advice
+                {t('assistant.disclaimer')}
               </span>
             </div>
             <div className="text-textMuted font-medium">
@@ -630,7 +632,7 @@ export default function Assistant() {
               {isSending ? (
                 <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
               ) : (
-                <span>Send</span>
+                <span>{t('assistant.send')}</span>
               )}
             </button>
           </div>

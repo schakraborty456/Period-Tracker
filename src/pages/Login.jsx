@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useLanguage } from '../hooks/useLanguage';
 import Button from '../components/Button';
 import Input from '../components/Input';
+import LanguageToggle from '../components/LanguageToggle';
 
 export default function Login() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -84,16 +87,19 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-background flex flex-col justify-center items-center px-4 py-8">
       <div className="w-full max-w-[420px]">
+        <div className="flex justify-end mb-2">
+          <LanguageToggle />
+        </div>
         {/* Header / Logo */}
         <div className="text-center mb-6">
           <div className="w-14 h-14 bg-primary-soft text-primary rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-sm">
             🌸
           </div>
           <h1 className="text-2xl font-semibold font-heading text-textMain">
-            Welcome back
+            {t('auth.welcomeBack')}
           </h1>
           <p className="text-textMuted text-sm mt-1">
-            Sign in to access your cycle and nutrition guide
+            {t('auth.loginSubtitle')}
           </p>
         </div>
 

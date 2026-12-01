@@ -1,5 +1,6 @@
 import React from 'react';
 import { getPhaseDetails } from '../utils/cycleCalculator.js';
+import { useLanguage } from '../hooks/useLanguage';
 
 export default function PhaseBadge({
   phase = 'menstrual',
@@ -7,7 +8,10 @@ export default function PhaseBadge({
   className = '',
   showIcon = true,
 }) {
+  const { t } = useLanguage();
   const details = getPhaseDetails(phase);
+  const localizedName = t(`phases.${phase}.name`);
+  const displayName = localizedName !== `phases.${phase}.name` ? localizedName : details.name;
 
   const sizeClasses = {
     sm: 'text-[11px] px-2.5 py-0.5 gap-1',
@@ -26,10 +30,10 @@ export default function PhaseBadge({
         border: `1px solid ${details.color}35`,
       }}
       role="status"
-      aria-label={`Current phase: ${details.name}`}
+      aria-label={`Current phase: ${displayName}`}
     >
       {showIcon && <span aria-hidden="true">{details.icon}</span>}
-      <span>{details.name}</span>
+      <span>{displayName}</span>
     </span>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useLanguage } from '../hooks/useLanguage';
 import {
   getUserProfile,
   getUserPeriods,
@@ -27,6 +28,7 @@ import DoctorVisitModal from '../components/DoctorVisitModal';
 
 export default function Insights() {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -260,13 +262,13 @@ export default function Insights() {
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold font-heading text-textMain flex items-center gap-2">
-            <span>Cycle Insights</span>
+            <span>{t('insights.title')}</span>
             <span className="text-xs px-2 py-0.5 bg-pink-100 text-primary font-semibold rounded-full">
               Beta
             </span>
           </h1>
           <p className="text-xs text-textMuted mt-0.5">
-            Rule-based health screening & pattern alerts
+            {t('insights.subtitle')}
           </p>
         </div>
         <div className="flex items-center gap-1.5">

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useLanguage } from '../hooks/useLanguage';
 import {
   getUserProfile,
   getUserPeriods,
@@ -31,10 +32,12 @@ import PhaseCountdownCard from '../components/PhaseCountdownCard';
 import WaterTrackerCard from '../components/WaterTrackerCard';
 import IrregularCycleAlert from '../components/IrregularCycleAlert';
 import ThemeToggle from '../components/ThemeToggle';
+import LanguageToggle from '../components/LanguageToggle';
 import DoctorVisitModal from '../components/DoctorVisitModal';
 
 export default function Dashboard() {
   const { currentUser, logout } = useAuth();
+  const { t } = useLanguage();
   const [profile, setProfile] = useState(null);
   const [periods, setPeriods] = useState([]);
   const [recentLogs, setRecentLogs] = useState([]);
@@ -230,20 +233,21 @@ export default function Dashboard() {
             </div>
             <div>
               <h1 className="text-lg font-bold font-heading text-textMain leading-tight">
-                Period Tracker
+                {t('common.appName')}
               </h1>
-              <p className="text-xs text-textMuted">Cycle & Nutrition Guide</p>
+              <p className="text-xs text-textMuted">{t('common.appSubtitle')}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <LanguageToggle />
             <ThemeToggle />
             <Button
               variant="ghost"
               onClick={handleLogout}
               loading={loggingOut}
-              className="text-xs !min-h-[44px] !px-3"
+              className="text-xs !min-h-[44px] !px-2.5 sm:!px-3"
             >
-              Sign Out
+              {t('common.signOut')}
             </Button>
           </div>
         </header>
@@ -252,7 +256,7 @@ export default function Dashboard() {
         {loading ? (
           <Card className="text-center p-8">
             <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs text-textMuted">Loading your cycle details...</p>
+            <p className="text-xs text-textMuted">{t('dashboard.loadingDetails')}</p>
           </Card>
         ) : profile ? (
           <>
@@ -291,13 +295,21 @@ export default function Dashboard() {
                 <div className="text-center relative z-10">
                   <h2 className="text-xl sm:text-2xl font-bold font-heading text-textMain">
                     {cycleSummary.isLate
-                      ? `Your period is ${cycleSummary.daysLate} day${cycleSummary.daysLate > 1 ? 's' : ''} late`
+                      ? t('dashboard.heroLate', {
+                          days: cycleSummary.daysLate,
+                          unit:
+                            cycleSummary.daysLate > 1
+                              ? t('common.days')
+                              : t('common.day'),
+                        })
                       : cycleSummary.daysUntilNextPeriod === 0
-                      ? 'Period is expected today'
-                      : `Next period expected in ${cycleSummary.daysUntilNextPeriod} days`}
+                      ? t('dashboard.heroToday')
+                      : t('dashboard.heroCountdown', {
+                          days: cycleSummary.daysUntilNextPeriod,
+                        })}
                   </h2>
                   <p className="text-xs text-textMuted mt-1.5 max-w-md mx-auto leading-relaxed">
-                    {cycleSummary.phaseDetails.description}
+                    {t(`phases.${cycleSummary.currentPhase}.description`)}
                   </p>
                 </div>
 
@@ -305,20 +317,20 @@ export default function Dashboard() {
                 <div className="grid grid-cols-2 gap-3 pt-3 border-t border-pink-50 text-xs relative z-10">
                   <div className="bg-background rounded-xl p-3 border border-pink-100/70">
                     <span className="text-textMuted block text-[11px] uppercase tracking-wider font-medium">
-                      Expected Period
+                      {t('dashboard.expectedPeriod')}
                     </span>
                     <span className="font-bold text-primary text-sm mt-0.5 block">
                       {cycleSummary.isIrregular && cycleSummary.predictedPeriodRange
-                        ? `around ${cycleSummary.predictedPeriodRange.earliestDate} – ${cycleSummary.predictedPeriodRange.latestDate}`
-                        : `around ${cycleSummary.nextPeriodDate}`}
+                        ? `${t('common.around')} ${cycleSummary.predictedPeriodRange.earliestDate} – ${cycleSummary.predictedPeriodRange.latestDate}`
+                        : `${t('common.around')} ${cycleSummary.nextPeriodDate}`}
                     </span>
                   </div>
                   <div className="bg-background rounded-xl p-3 border border-pink-100/70">
                     <span className="text-textMuted block text-[11px] uppercase tracking-wider font-medium">
-                      Fertile Window
+                      {t('dashboard.fertileWindow')}
                     </span>
                     <span className="font-bold text-textMain text-sm mt-0.5 block">
-                      {cycleSummary.fertileWindow.startDate} to {cycleSummary.fertileWindow.endDate}
+                      {cycleSummary.fertileWindow.startDate} – {cycleSummary.fertileWindow.endDate}
                     </span>
                   </div>
                 </div>
@@ -328,7 +340,7 @@ export default function Dashboard() {
                   <Link to="/log" className="block">
                     <Button variant="primary" fullWidth className="shadow-sm">
                       <span>🌸</span>
-                      <span>Log Daily Symptoms & Flow</span>
+                      <span>{t('dashboard.logDailyButton')}</span>
                     </Button>
                   </Link>
                 </div>
@@ -336,9 +348,11 @@ export default function Dashboard() {
                 {/* Calculation method indicator */}
                 {cycleSummary.isAveraged && (
                   <div className="text-[11px] text-textMuted bg-background px-3 py-1.5 rounded-lg border border-pink-100/80 flex items-center justify-between">
-                    <span>Calculation logic:</span>
+                    <span>{t('dashboard.calculationLogic')}</span>
                     <span className="font-medium text-textMain">
-                      Average of last 3 recorded cycles ({cycleSummary.effectiveCycleLength} days)
+                      {t('dashboard.last3Average', {
+                        days: cycleSummary.effectiveCycleLength,
+                      })}
                     </span>
                   </div>
                 )}
@@ -552,17 +566,17 @@ export default function Dashboard() {
             </div>
 
             <h2 className="text-xl font-bold font-heading text-textMain">
-              Personalize Your Cycle Tracker
+              {t('dashboard.onboardingTitle')}
             </h2>
 
             <p className="text-textMuted text-sm leading-relaxed max-w-sm mx-auto">
-              Complete your 3-step setup to unlock phase predictions, cycle ring visualization, and personalized nutrition guidance.
+              {t('dashboard.onboardingDesc')}
             </p>
 
             <div className="pt-2">
               <Link to="/onboarding" className="inline-block w-full max-w-xs">
                 <Button variant="primary" fullWidth>
-                  Start Onboarding Now →
+                  {t('dashboard.startOnboarding')}
                 </Button>
               </Link>
             </div>
@@ -577,10 +591,10 @@ export default function Dashboard() {
             </div>
             <div>
               <h4 className="text-xs font-bold font-heading text-textMain">
-                Cycle Calendar &amp; Graph
+                {t('dashboard.historyCardTitle')}
               </h4>
               <p className="text-[11px] text-textMuted leading-normal">
-                Browse monthly phase dots and cycle length history
+                {t('dashboard.historyCardDesc')}
               </p>
             </div>
           </div>
@@ -588,7 +602,7 @@ export default function Dashboard() {
             to="/history"
             className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-primary hover:bg-pink-50 transition-colors flex items-center shrink-0 border border-pink-200/70 bg-white shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span>View →</span>
+            <span>{t('common.view')}</span>
           </Link>
         </Card>
 
@@ -600,10 +614,10 @@ export default function Dashboard() {
             </div>
             <div>
               <h4 className="text-xs font-bold font-heading text-textMain">
-                Conditions Library
+                {t('dashboard.conditionsCardTitle')}
               </h4>
               <p className="text-[11px] text-textMuted leading-normal">
-                Evidence-informed guides on PCOS, cramps, flow & hormones
+                {t('dashboard.conditionsCardDesc')}
               </p>
             </div>
           </div>
@@ -611,7 +625,7 @@ export default function Dashboard() {
             to="/conditions"
             className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-primary hover:bg-pink-50 transition-colors flex items-center shrink-0 border border-pink-200/70 bg-white shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span>Explore →</span>
+            <span>{t('common.explore')}</span>
           </Link>
         </Card>
 
@@ -623,10 +637,10 @@ export default function Dashboard() {
             </div>
             <div>
               <h4 className="text-xs font-bold font-heading text-textMain">
-                Ask the Assistant
+                {t('dashboard.assistantCardTitle')}
               </h4>
               <p className="text-[11px] text-textMuted leading-normal">
-                Friendly information guide for cycle, nutrition & self-care
+                {t('dashboard.assistantCardDesc')}
               </p>
             </div>
           </div>
@@ -635,7 +649,7 @@ export default function Dashboard() {
             className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold text-primary hover:bg-pink-50 transition-colors flex items-center shrink-0 border border-pink-200/70 bg-white shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Open AI Assistant"
           >
-            <span>Ask →</span>
+            <span>{t('common.ask')}</span>
           </Link>
         </Card>
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useLanguage } from '../hooks/useLanguage';
 import { getUserProfile, getUserPeriods } from '../services/firestore';
 import { calculateCycleSummary, getCycleLengthsFromPeriods } from '../utils/cycleCalculator';
 import { getNutritionTips, NUTRITION_METADATA } from '../data/nutritionTips';
@@ -61,6 +62,7 @@ const DIETS = [
 
 export default function Tips() {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const phaseParam = searchParams.get('phase');
   const validPhaseParam = PHASES.some((p) => p.key === phaseParam) ? phaseParam : null;
@@ -142,9 +144,9 @@ export default function Tips() {
             </Link>
             <div>
               <h1 className="text-lg font-bold font-heading text-textMain leading-tight">
-                Cycle Nutrition Guide
+                {t('tips.title')}
               </h1>
-              <p className="text-xs text-textMuted">Phase-by-phase nourishment & wellness</p>
+              <p className="text-xs text-textMuted">{t('tips.subtitle')}</p>
             </div>
           </div>
 

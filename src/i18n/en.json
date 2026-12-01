@@ -1,0 +1,178 @@
+{
+  "common": {
+    "appName": "Period Tracker",
+    "appSubtitle": "Cycle & Nutrition Guide",
+    "backToDashboard": "Back to Dashboard",
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading...",
+    "tryAgain": "Try Again",
+    "signOut": "Sign Out",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "day": "day",
+    "days": "days",
+    "around": "around",
+    "explore": "Explore →",
+    "view": "View →",
+    "ask": "Ask →",
+    "needsExpertReview": "Needs expert review",
+    "english": "English",
+    "bangla": "বাংলা (Bangla)"
+  },
+  "nav": {
+    "home": "Home",
+    "log": "Log",
+    "insights": "Insights",
+    "tips": "Tips",
+    "settings": "Settings"
+  },
+  "phases": {
+    "menstrual": {
+      "name": "Menstrual Phase",
+      "short": "Menstrual",
+      "description": "Your body is resetting. Prioritize rest, hydration, and iron-rich foods."
+    },
+    "follicular": {
+      "name": "Follicular Phase",
+      "short": "Follicular",
+      "description": "Estrogen and energy levels rise. Great time for fresh produce, light exercise, and new projects."
+    },
+    "ovulation": {
+      "name": "Ovulation Phase",
+      "short": "Ovulation",
+      "description": "Peak energy and confidence. Support your body with antioxidant-rich foods and plenty of water."
+    },
+    "luteal": {
+      "name": "Luteal Phase",
+      "short": "Luteal",
+      "description": "Progesterone peaks. Focus on grounding foods, magnesium, and restorative self-care."
+    }
+  },
+  "auth": {
+    "welcomeBack": "Welcome Back",
+    "loginSubtitle": "Sign in to view your cycle predictions and daily tips",
+    "createAccount": "Create Your Account",
+    "signupSubtitle": "Start tracking your cycle and personalized nutrition today",
+    "emailLabel": "Email Address",
+    "passwordLabel": "Password",
+    "confirmPasswordLabel": "Confirm Password",
+    "signInButton": "Sign In",
+    "signUpButton": "Create Account",
+    "continueWithGoogle": "Continue with Google",
+    "noAccount": "Don't have an account?",
+    "createOne": "Create one",
+    "alreadyHaveAccount": "Already have an account?",
+    "signInLink": "Sign in"
+  },
+  "dashboard": {
+    "loadingDetails": "Loading your cycle details...",
+    "heroLate": "Your period is {{days}} {{unit}} late",
+    "heroToday": "Period is expected today",
+    "heroCountdown": "Next period expected in {{days}} days",
+    "expectedPeriod": "Expected Period",
+    "fertileWindow": "Fertile Window",
+    "logDailyButton": "Log Daily Symptoms & Flow",
+    "calculationLogic": "Calculation logic:",
+    "last3Average": "Average of last 3 recorded cycles ({{days}} days)",
+    "healthScreening": "Health Screening",
+    "insightsCardTitle": "Cycle Insights & Risk Patterns",
+    "insightsCardDesc": "Review pattern screening for PCOS, anemia, pain intensity, and cycle irregularity to discuss with your doctor.",
+    "openInsights": "Open Insights →",
+    "doctorReport": "Doctor Report",
+    "phasesBreakdown": "Cycle Phases Breakdown",
+    "totalDays": "Total: {{days}} days",
+    "nowBadge": "Now",
+    "baselineProfile": "Baseline Profile",
+    "typicalCycle": "Typical Cycle",
+    "periodBleeding": "Period Bleeding",
+    "dietChoice": "Diet Choice",
+    "lastPeriodStart": "Last Period Start",
+    "updateCycleDetails": "Update Cycle Details",
+    "onboardingTitle": "Personalize Your Cycle Tracker",
+    "onboardingDesc": "Complete your 3-step setup to unlock phase predictions, cycle ring visualization, and personalized nutrition guidance.",
+    "startOnboarding": "Start Onboarding Now →",
+    "historyCardTitle": "Cycle Calendar & Graph",
+    "historyCardDesc": "Browse monthly phase dots and cycle length history",
+    "conditionsCardTitle": "Conditions Library",
+    "conditionsCardDesc": "Evidence-informed guides on PCOS, cramps, flow & hormones",
+    "assistantCardTitle": "Ask the Assistant",
+    "assistantCardDesc": "Friendly information guide for cycle, nutrition & self-care"
+  },
+  "log": {
+    "title": "Daily Log",
+    "subtitle": "Record your body's signs & feelings",
+    "flowTitle": "Menstrual Flow",
+    "flowSubtitle": "Select your bleeding level for today",
+    "moodTitle": "Today's Mood",
+    "moodSubtitle": "How are you feeling emotionally?",
+    "symptomsTitle": "Symptoms & Body Signs",
+    "symptomsSubtitle": "Select all physical symptoms you experienced",
+    "painTitle": "Pain & Cramp Intensity (0–10)",
+    "painSubtitle": "Rate your pelvic pain, cramps, or ache today",
+    "notesTitle": "Personal Daily Notes (Optional)",
+    "saveButton": "Save Daily Log for {{date}}"
+  },
+  "tips": {
+    "title": "Cycle Nutrition Guide",
+    "subtitle": "Phase-by-phase nourishment & wellness",
+    "selectPhase": "Select Cycle Phase",
+    "yourCurrentPhase": "Your current phase:",
+    "filterByDiet": "Filter by Diet Preference:",
+    "nutritionalFocus": "Nutritional Focus for this Phase",
+    "foodsToEat": "Foods to Eat",
+    "foodsToReduce": "Foods to Reduce",
+    "backToDashboard": "Back to your Cycle Dashboard"
+  },
+  "history": {
+    "title": "Cycle History & Trends",
+    "subtitle": "Monthly phase calendar & cycle length graph",
+    "loading": "Loading cycle calendar and history..."
+  },
+  "workouts": {
+    "title": "Home Workouts",
+    "subtitle": "10–20 minute gentle home routines tailored by cycle phase and symptom relief.",
+    "gentleGuidance": "Gentle Movement Guidance",
+    "currentPhaseMatch": "Current Phase Match",
+    "allWorkouts": "All Workouts",
+    "byPhase": "By Phase",
+    "bySymptom": "By Symptom"
+  },
+  "insights": {
+    "title": "Cycle Insights",
+    "subtitle": "Rule-based health screening & pattern alerts"
+  },
+  "conditions": {
+    "title": "Conditions Library",
+    "subtitle": "Educational guides for common menstrual & hormone topics",
+    "searchPlaceholder": "Search symptoms or conditions (e.g., PCOS, cramps, anemia)..."
+  },
+  "assistant": {
+    "title": "AI Assistant",
+    "subtitle": "General cycle, nutrition & self-care guide",
+    "newChat": "New chat",
+    "disclaimer": "General information, not medical advice",
+    "inputPlaceholder": "Ask about cycle phases, foods, cramps, or self-care...",
+    "send": "Send",
+    "sending": "Thinking..."
+  },
+  "settings": {
+    "title": "Settings & Privacy",
+    "profileSection": "Profile & Cycle Preferences",
+    "languageLabel": "Preferred Language",
+    "languageHint": "Switches app labels between English and Bangla",
+    "appearanceSection": "Appearance & Theme",
+    "appearanceDesc": "Choose your preferred display theme. Changes apply immediately on this device.",
+    "lightTheme": "Light",
+    "darkTheme": "Dark",
+    "systemTheme": "System",
+    "privacySection": "Privacy & Data Consent",
+    "sessionSection": "Session & Sign Out",
+    "dangerZone": "Danger Zone",
+    "saveChanges": "Save Profile Changes"
+  },
+  "disclaimer": {
+    "short": "General information, not medical advice. Consult a doctor for severe symptoms.",
+    "full": "This app provides general information only and is not a substitute for professional medical advice. If you have severe pain, very heavy bleeding, or missed periods, please consult a doctor."
+  }
+}

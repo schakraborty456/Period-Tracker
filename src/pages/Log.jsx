@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { useAuth } from '../hooks/useAuth';
+import { useLanguage } from '../hooks/useLanguage';
 import {
   saveDailyLog,
   getDailyLog,
@@ -31,6 +32,7 @@ import WaterTrackerCard from '../components/WaterTrackerCard';
 
 export default function Log() {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const todayStr = formatLocalDate(new Date());
 
   const [selectedDate, setSelectedDate] = useState(todayStr);
@@ -265,9 +267,9 @@ export default function Log() {
             </Link>
             <div>
               <h1 className="text-lg font-bold font-heading text-textMain leading-tight">
-                Daily Log
+                {t('log.title')}
               </h1>
-              <p className="text-xs text-textMuted">Record your body's signs & feelings</p>
+              <p className="text-xs text-textMuted">{t('log.subtitle')}</p>
             </div>
           </div>
 

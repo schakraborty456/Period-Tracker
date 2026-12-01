@@ -24,6 +24,10 @@
     color-scheme: dark;
   }
 
+  html[lang='bn'] body {
+    font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+  }
+
   /* Accessible focus indicators for interactive elements */
   :focus-visible {
     @apply outline-none ring-2 ring-primary ring-offset-2;

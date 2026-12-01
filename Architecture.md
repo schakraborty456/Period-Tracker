@@ -232,6 +232,12 @@ Operates with **zero paid or server-side services** (push & email notifications 
 - **UI & Visualization (`src/pages/History.jsx`, `CycleCalendar.jsx`, `CycleLengthChart.jsx`)**:
   Protected `/history` route accessible from `Dashboard.jsx` and `Insights.jsx`, combining an interactive clickable monthly calendar with a Selected Day Inspector and an accessible SVG cycle length graph with shaded 21–38 day reference band and average dashed line.
 
+## 5.8 Bangla + English Internationalization (i18n, Task 6.1)
+- **Translation Dictionaries (`src/i18n/en.json`, `src/i18n/bn.json`, `src/i18n/index.js`)**:
+  Structured JSON locale files with automated 100% key parity checks, `{{var}}` placeholder interpolation, and graceful fallback to English.
+- **State, Typography & Controls (`src/context/LanguageContext.jsx`, `src/hooks/useLanguage.js`, `src/components/LanguageToggle.jsx`)**:
+  Persists `'en' | 'bn'` in `localStorage` (`period_tracker_language`), syncs `<html lang="en|bn">` (activating `Noto Sans Bengali` typography), and wires UI navigation, phase badges, disclaimers, headers, and controls across all core screens (`Dashboard`, `Log`, `Tips`, `History`, `Workouts`, `Insights`, `Conditions`, `Assistant`, `Settings`, `Login`, `Signup`).
+
 ## 6. AI Flow & Architecture (Version 2 - Task 6.3 onward)
 
 > [!IMPORTANT]

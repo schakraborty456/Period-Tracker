@@ -48,7 +48,7 @@ Work in order. One task at a time. Tick the box when done and update Memory.md.
 - [ ] 5.7 Nutrition content reviewed by an expert (owner)
 
 ## Phase 6: Version 2
-- [ ] 6.1 Bangla + English (i18n)
+- [x] 6.1 Bangla + English (i18n)
 - [x] 6.2 History calendar and cycle length graph
 - [x] 6.2a Expand Daily Log & Firestore with new symptom tags (acne, excess hair growth, hair loss, weight change, dark skin patches), painScore (0–10), and optional sleep/weight
 - [x] 6.2b Build utils/riskScreening.js (rule-based flag engine for PCOS, anemia, endometriosis, thyroid, red flags) with comprehensive Vitest unit tests and minimum data gate (>= 3 cycles or 2 months)
