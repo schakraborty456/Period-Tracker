@@ -11,7 +11,7 @@
 | AI | Gemini API via Firebase AI Logic or Cloud Functions |
 | PWA | vite-plugin-pwa |
 | Dates | date-fns |
-| Charts (V2) | Recharts |
+| Charts (V2) | Custom Responsive SVG (`CycleLengthChart.jsx`) |
 | Testing | Vitest (cycle calculator unit tests) |
 | Version control | Git + GitHub |
 
@@ -226,6 +226,12 @@ Operates with **zero paid or server-side services** (push & email notifications 
 - **Controls (`src/components/ThemeToggle.jsx`, `src/pages/Settings.jsx`)**:
   1-tap `44px` quick toggle in the `Dashboard.jsx` header and a 3-way `Light / Dark / System` selector card in `Settings.jsx`.
 
+## 5.7 History Calendar & Cycle Length Graph (Task 6.2)
+- **Pure History Computations (`src/utils/historyHelpers.js`)**:
+  `buildMonthlyCalendarGrid` renders Sun–Sat monthly grids annotated deterministically with phase colors (`menstrual`, `follicular`, `ovulation`, `luteal`), logged period days, predicted period markers, fertile flags, and daily logs. `buildCycleLengthSeries` extracts recent completed cycle durations classified against typical 21–38 day bounds.
+- **UI & Visualization (`src/pages/History.jsx`, `CycleCalendar.jsx`, `CycleLengthChart.jsx`)**:
+  Protected `/history` route accessible from `Dashboard.jsx` and `Insights.jsx`, combining an interactive clickable monthly calendar with a Selected Day Inspector and an accessible SVG cycle length graph with shaded 21–38 day reference band and average dashed line.
+
 ## 6. AI Flow & Architecture (Version 2 - Task 6.3 onward)
 
 > [!IMPORTANT]
@@ -332,17 +338,17 @@ Path: `users/{userId}/aiUsage/{YYYY-MM-DD}`
 }
 ```
 
-#### 2. Firestore Rule & Wildcard Bypass Caveat
-- **Application-Level Soft Limit**: The `aiUsage` daily cap is strictly an **application-level soft limit**.
-- **Current Wildcard Rule**: The existing Firestore security rule:
-  ```
-  match /users/{userId}/{document=**} {
-    allow read, write: if request.auth != null && request.auth.uid == userId;
-  }
-  ```
-  grants the authenticated user full read and write access to their entire user document tree. This means the document owner could technically modify or reset their own `aiUsage` counter document via browser DevTools.
-- **Rule Policy for V2 Build**: We keep the rules unchanged for now. Replacing the wildcard rule with explicit subcollection rules (`profile`, `periods`, `dailyLogs`, `doctorVisits`, `aiUsage`) is tracked under **Security hardening** (to be executed after AI features are working).
-- The soft limiter effectively prevents accidental UI loops, rapid double-submits, and excessive queries during normal application usage.
+#### 2. Hardened Explicit Firestore Rules & Anti-Tamper Enforcement
+- **Explicit Subcollection Isolation**: The wildcard rule inside `match /users/{userId}` has been removed in `firestore.rules`. Access is explicitly declared for:
+  - `users/{userId}` (profile)
+  - `users/{userId}/periods/{periodId}`
+  - `users/{userId}/dailyLogs/{logDate}`
+  - `users/{userId}/doctorVisits/{visitId}`
+  - `users/{userId}/aiUsage/{usageDate}`
+- **Hardened `aiUsage` Rule**:
+  - `create`: requires `YYYY-MM-DD` doc ID, only `['count', 'updatedAt']` keys, and `count == 1`.
+  - `update`: enforces `resource.data.count < 50`, `request.resource.data.count == resource.data.count + 1` (monotonic increment; owner cannot reset or skip), and `count <= 50`.
+  - `delete`: allowed only when `!exists(/databases/$(database)/documents/users/$(userId))` so `deleteUserAllData` (which deletes the profile document before deleting `aiUsage` records) succeeds for GDPR erasure while preventing active accounts from wiping their daily usage counter.
 
 ### 6.6 Transparent Disclosures & Consent Text
 Under Google's Gemini Developer API free-tier terms, Google may use prompt inputs and generated outputs to train and improve its products, and human reviewers may read submitted data.

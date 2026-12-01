@@ -84,10 +84,10 @@ export default function Privacy() {
               🤖
             </div>
             <h3 className="text-xs font-bold text-textMain font-heading">
-              AI Anonymization
+              Zero-PII AI Context
             </h3>
             <p className="text-[11px] text-textMuted leading-relaxed">
-              If you opt into AI Assistant features, only anonymous cycle context (e.g. current phase and diet) is used. Your name, email, and identity are never passed to the AI.
+              When you opt into the AI Assistant, only anonymous cycle context (e.g. phase, cycle day, diet, symptom tags) is sent. Your name, email, and user ID are never shared.
             </p>
           </Card>
 
@@ -140,20 +140,24 @@ export default function Privacy() {
           </Card>
 
           {/* Section 3 */}
-          <Card className="space-y-2">
+          <Card className="space-y-2.5">
             <h3 className="text-sm font-bold font-heading text-textMain flex items-center gap-2">
               <span>3.</span>
-              <span>AI Assistant Privacy Safeguards (Version 2)</span>
+              <span>AI Assistant Privacy Safeguards &amp; Google Processing</span>
             </h3>
+            <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 font-semibold leading-relaxed">
+              Your question and cycle context are processed by Google and may be reviewed.
+            </div>
             <div className="text-xs text-textMuted leading-relaxed space-y-1.5 text-[11px]">
               <p>
-                When you use the AI Assistant feature in future updates, privacy protections include:
+                Our optional AI Assistant uses Google&apos;s Gemini Developer API through Firebase AI Logic (protected by Firebase App Check). Before using the assistant, explicit opt-in consent is required, and the following safeguards apply:
               </p>
               <ul className="list-disc list-inside space-y-1 pl-1">
-                <li>Explicit opt-in consent required before any context is shared.</li>
-                <li>Zero personal identifiers (no name, email, user ID, or IP address).</li>
-                <li>API keys are stored strictly server-side and never exposed in client code.</li>
-                <li>All AI answers include a mandatory disclaimer and redirect red-flag symptoms to a medical doctor.</li>
+                <li>Zero personally identifiable information (no name, email, account UID, or personal journal notes) is sent to the AI model.</li>
+                <li>Only your trimmed question and sanitized cycle summary (phase, cycle day, diet preference, recent symptom tags, pain average, and risk pattern IDs) are included.</li>
+                <li>Chat history stays strictly in memory while the page is open and is never saved to Firestore or browser storage.</li>
+                <li>Daily usage tracking stores only a numeric count and timestamp (<code className="text-primary">users/{'{userId}'}/aiUsage/{'{YYYY-MM-DD}'}</code>)—never your questions or answers.</li>
+                <li>All AI answers include a medical disclaimer and redirect red-flag symptoms to a doctor right away.</li>
               </ul>
             </div>
           </Card>

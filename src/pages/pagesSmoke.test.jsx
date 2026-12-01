@@ -9,6 +9,7 @@ import Signup from './Signup';
 import Onboarding from './Onboarding';
 import Dashboard from './Dashboard';
 import Log from './Log';
+import History from './History';
 import Tips from './Tips';
 import Workouts from './Workouts';
 import Insights from './Insights';
@@ -317,6 +318,19 @@ describe('Page Render Smoke Tests (Preventing runtime crashes)', () => {
       });
     });
 
+    it('renders History without throwing and shows its main heading', async () => {
+      render(
+        <MemoryRouter initialEntries={['/history']}>
+          <History />
+        </MemoryRouter>
+      );
+      await waitFor(() => {
+        expect(
+          screen.getByRole('heading', { level: 1, name: /cycle history & trends/i })
+        ).toBeDefined();
+      });
+    });
+
     it('renders Tips without throwing and shows its main heading', async () => {
       render(
         <MemoryRouter initialEntries={['/tips']}>
@@ -413,6 +427,9 @@ describe('Page Render Smoke Tests (Preventing runtime crashes)', () => {
       expect(
         screen.getByRole('heading', { level: 1, name: /privacy policy & data security/i })
       ).toBeDefined();
+      expect(
+        screen.getByText(/Your question and cycle context are processed by Google and may be reviewed\./i)
+      ).toBeDefined();
     });
 
     it('renders Assistant without throwing and shows its main heading', async () => {
@@ -460,6 +477,21 @@ describe('Page Render Smoke Tests (Preventing runtime crashes)', () => {
       }).not.toThrow();
       await waitFor(() => {
         expect(screen.getByRole('heading', { level: 1, name: /daily log/i })).toBeDefined();
+      });
+    });
+
+    it('renders History with empty data without crashing', async () => {
+      expect(() => {
+        render(
+          <MemoryRouter initialEntries={['/history']}>
+            <History />
+          </MemoryRouter>
+        );
+      }).not.toThrow();
+      await waitFor(() => {
+        expect(
+          screen.getByRole('heading', { level: 1, name: /cycle history & trends/i })
+        ).toBeDefined();
       });
     });
 
@@ -584,6 +616,21 @@ describe('Page Render Smoke Tests (Preventing runtime crashes)', () => {
       }).not.toThrow();
       await waitFor(() => {
         expect(screen.getByRole('heading', { level: 1, name: /daily log/i })).toBeDefined();
+      });
+    });
+
+    it('renders History with partial data without crashing', async () => {
+      expect(() => {
+        render(
+          <MemoryRouter initialEntries={['/history']}>
+            <History />
+          </MemoryRouter>
+        );
+      }).not.toThrow();
+      await waitFor(() => {
+        expect(
+          screen.getByRole('heading', { level: 1, name: /cycle history & trends/i })
+        ).toBeDefined();
       });
     });
 

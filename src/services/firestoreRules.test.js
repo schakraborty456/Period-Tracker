@@ -139,6 +139,90 @@ describe('Firestore Security Rules (Task 5.5)', () => {
       expect(res.allowed).toBe(false);
       expect(res.reason).toContain('Default deny');
     });
+
+    it('blocks undeclared subcollections inside /users/{userId} (wildcard removed)', () => {
+      const res = evaluateFirestoreRule(
+        `/users/${alice.uid}/undeclaredSub/doc1`,
+        'write',
+        alice
+      );
+      expect(res.allowed).toBe(false);
+      expect(res.reason).toContain('undeclared subcollection');
+    });
+  });
+
+  describe('4b. Hardened aiUsage Soft Daily Cap Rules (Security Hardening)', () => {
+    const usagePath = `/users/${alice.uid}/aiUsage/2026-12-01`;
+
+    it('allows authenticated owner to read their own aiUsage and doctorVisits docs', () => {
+      expect(evaluateFirestoreRule(usagePath, 'read', alice).allowed).toBe(true);
+      expect(
+        evaluateFirestoreRule(`/users/${alice.uid}/doctorVisits/v1`, 'write', alice).allowed
+      ).toBe(true);
+    });
+
+    it('allows creating today aiUsage document ONLY with count == 1 and valid keys', () => {
+      const validCreate = evaluateFirestoreRule(usagePath, 'create', alice, {
+        newData: { count: 1, updatedAt: 'SERVER_TS' },
+      });
+      expect(validCreate.allowed).toBe(true);
+
+      const zeroCreate = evaluateFirestoreRule(usagePath, 'create', alice, {
+        newData: { count: 0, updatedAt: 'SERVER_TS' },
+      });
+      expect(zeroCreate.allowed).toBe(false);
+
+      const extraFieldCreate = evaluateFirestoreRule(usagePath, 'create', alice, {
+        newData: { count: 1, question: 'secret', updatedAt: 'SERVER_TS' },
+      });
+      expect(extraFieldCreate.allowed).toBe(false);
+
+      const badDateId = evaluateFirestoreRule(
+        `/users/${alice.uid}/aiUsage/not-a-date`,
+        'create',
+        alice,
+        { newData: { count: 1, updatedAt: 'SERVER_TS' } }
+      );
+      expect(badDateId.allowed).toBe(false);
+    });
+
+    it('allows monotonic +1 increment up to 50 and blocks resets, jumps, or exceeding 50', () => {
+      const validIncrement = evaluateFirestoreRule(usagePath, 'update', alice, {
+        existingData: { count: 49 },
+        newData: { count: 50, updatedAt: 'SERVER_TS' },
+      });
+      expect(validIncrement.allowed).toBe(true);
+
+      const overLimit = evaluateFirestoreRule(usagePath, 'update', alice, {
+        existingData: { count: 50 },
+        newData: { count: 51, updatedAt: 'SERVER_TS' },
+      });
+      expect(overLimit.allowed).toBe(false);
+
+      const resetCounter = evaluateFirestoreRule(usagePath, 'update', alice, {
+        existingData: { count: 49 },
+        newData: { count: 0, updatedAt: 'SERVER_TS' },
+      });
+      expect(resetCounter.allowed).toBe(false);
+
+      const skipIncrement = evaluateFirestoreRule(usagePath, 'update', alice, {
+        existingData: { count: 10 },
+        newData: { count: 12, updatedAt: 'SERVER_TS' },
+      });
+      expect(skipIncrement.allowed).toBe(false);
+    });
+
+    it('blocks deleting aiUsage while profile exists, allows after profile deleted (GDPR)', () => {
+      const activeAccountDelete = evaluateFirestoreRule(usagePath, 'delete', alice, {
+        userProfileExists: true,
+      });
+      expect(activeAccountDelete.allowed).toBe(false);
+
+      const gdprErasureDelete = evaluateFirestoreRule(usagePath, 'delete', alice, {
+        userProfileExists: false,
+      });
+      expect(gdprErasureDelete.allowed).toBe(true);
+    });
   });
 
   describe('5. Real firestore.rules File Integrity Validation', () => {

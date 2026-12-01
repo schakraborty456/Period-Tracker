@@ -49,7 +49,7 @@ Work in order. One task at a time. Tick the box when done and update Memory.md.
 
 ## Phase 6: Version 2
 - [ ] 6.1 Bangla + English (i18n)
-- [ ] 6.2 History calendar and cycle length graph
+- [x] 6.2 History calendar and cycle length graph
 - [x] 6.2a Expand Daily Log & Firestore with new symptom tags (acne, excess hair growth, hair loss, weight change, dark skin patches), painScore (0–10), and optional sleep/weight
 - [x] 6.2b Build utils/riskScreening.js (rule-based flag engine for PCOS, anemia, endometriosis, thyroid, red flags) with comprehensive Vitest unit tests and minimum data gate (>= 3 cycles or 2 months)
 - [x] 6.2c Build Insights page (pages/Insights.jsx) with upfront user consent, medical disclaimer, risk flag cards, and lifestyle-only recommendations (marked "needs expert review")
@@ -76,11 +76,11 @@ Work in order. One task at a time. Tick the box when done and update Memory.md.
 - [x] 6.9 Dark mode
 
 ## Security hardening (do later, after AI works)
-- [ ] (1) Replace the wildcard Firestore rule with explicit subcollection rules (profile, periods, dailyLogs, doctorVisits, aiUsage) so owner cannot bypass aiUsage counter
-- [ ] (2) aiUsage soft daily cap rule plus updated rules tests
-- [ ] (3) Friendly rate-limit error handling
-- [ ] (4) Privacy page and README wording about Google processing AI questions
-- [ ] (5) Re-verify the model name against the Firebase AI Logic supported models page
+- [x] (1) Replace the wildcard Firestore rule with explicit subcollection rules (profile, periods, dailyLogs, doctorVisits, aiUsage) so owner cannot bypass aiUsage counter
+- [x] (2) aiUsage soft daily cap rule plus updated rules tests
+- [x] (3) Friendly rate-limit error handling
+- [x] (4) Privacy page and README wording about Google processing AI questions
+- [x] (5) Re-verify the model name against the Firebase AI Logic supported models page
 
 ## Phase 7: Version 3
 - [ ] 7.1 AI pattern insights from logs

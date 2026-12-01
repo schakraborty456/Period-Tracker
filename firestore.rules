@@ -2,20 +2,55 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Only the authenticated user can read or write their own user document
-    // and all subcollections (periods, dailyLogs).
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
 
-      match /{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+    // Authenticated owner profile document (no wildcard subcollection rule)
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      // Menstrual period start/end records
+      match /periods/{periodId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Daily symptom, flow, pain, and hydration logs
+      match /dailyLogs/{logDate} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Scheduled doctor visit reminders
+      match /doctorVisits/{visitId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Soft daily AI usage rate counter (50 queries/day, monotonic +1, zero user content)
+      match /aiUsage/{usageDate} {
+        allow read: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && usageDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+          && request.resource.data.count == 1;
+
+        allow update: if isOwner(userId)
+          && usageDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+          && request.resource.data.count is int
+          && resource.data.count < 50
+          && request.resource.data.count == resource.data.count + 1
+          && request.resource.data.count <= 50;
+
+        // Permit deletion only during GDPR account erasure after profile doc is deleted
+        allow delete: if isOwner(userId)
+          && !exists(/databases/$(database)/documents/users/$(userId));
       }
     }
 
-    // Default deny for all other collections
+    // Default deny for all other collections and undeclared subcollections
     match /{document=**} {
       allow read, write: false;
     }
   }
 }
-

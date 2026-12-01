@@ -569,6 +569,29 @@ export default function Dashboard() {
           </Card>
         )}
 
+        {/* Cycle History & Calendar Entry Card (Task 6.2) */}
+        <Card className="p-3.5 border border-pink-100 bg-surface flex items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center text-lg shrink-0">
+              📅
+            </div>
+            <div>
+              <h4 className="text-xs font-bold font-heading text-textMain">
+                Cycle Calendar &amp; Graph
+              </h4>
+              <p className="text-[11px] text-textMuted leading-normal">
+                Browse monthly phase dots and cycle length history
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/history"
+            className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold text-primary hover:bg-pink-50 transition-colors flex items-center shrink-0 border border-pink-200/70 bg-white shadow-2xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span>View →</span>
+          </Link>
+        </Card>
+
         {/* Educational Conditions Library Entry Card (Task 6.2l) */}
         <Card className="p-3.5 border border-pink-100 bg-surface flex items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-3">

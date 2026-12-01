@@ -3,7 +3,7 @@ import { ai } from '../firebase';
 import { getAllConditions } from '../data/conditions';
 import { RISK_FLAGS } from '../data/riskFlags';
 
-// STABLE, non-preview model on Firebase AI Logic (verify at build time)
+// STABLE, non-preview model verified on Firebase AI Logic supported models page
 export const AI_MODEL_NAME = 'gemini-2.5-flash';
 export const MAX_OUTPUT_TOKENS = 700;
 export const MAX_QUESTION_CHARS = 600;

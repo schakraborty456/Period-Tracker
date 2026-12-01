@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard';
 import Onboarding from './pages/Onboarding';
 import Tips from './pages/Tips';
 import Log from './pages/Log';
+import History from './pages/History';
 import Insights from './pages/Insights';
 import Workouts from './pages/Workouts';
 import DoctorReport from './pages/DoctorReport';
@@ -72,6 +73,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Log />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/history"
+            element={
+              <ProtectedRoute>
+                <History />
               </ProtectedRoute>
             }
           />

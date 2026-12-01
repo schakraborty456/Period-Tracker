@@ -554,15 +554,17 @@ export async function deleteUserAllData(userId) {
   const visitDeletions = visitsSnap.docs.map((d) => deleteDoc(d.ref));
   await Promise.all(visitDeletions);
 
-  // 4. Delete all AI usage records (Task 6.4c)
+  // 4. Query AI usage records before deleting parent user doc
   const aiUsageRef = collection(db, 'users', userId, 'aiUsage');
   const aiUsageSnap = await getDocs(aiUsageRef);
-  const aiUsageDeletions = aiUsageSnap.docs.map((d) => deleteDoc(d.ref));
-  await Promise.all(aiUsageDeletions);
 
-  // 5. Delete user profile doc
+  // 5. Delete user profile doc first so hardened aiUsage delete rule permits GDPR erasure
   const userRef = doc(db, 'users', userId);
   await deleteDoc(userRef);
+
+  // 6. Delete all AI usage records (Task 6.4c & Security Hardening)
+  const aiUsageDeletions = aiUsageSnap.docs.map((d) => deleteDoc(d.ref));
+  await Promise.all(aiUsageDeletions);
 
   return true;
 }

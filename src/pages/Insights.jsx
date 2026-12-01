@@ -270,14 +270,19 @@ export default function Insights() {
           </p>
         </div>
         <div className="flex items-center gap-1.5">
+          <Link to="/history">
+            <Button variant="secondary" className="text-xs px-2.5 py-1.5 min-h-[44px]">
+              📅 Calendar
+            </Button>
+          </Link>
           <Link to="/report">
             <Button variant="secondary" className="text-xs px-2.5 py-1.5 min-h-[44px]">
-              📋 Doctor Report
+              📋 Report
             </Button>
           </Link>
           <Link to="/log">
             <Button variant="secondary" className="text-xs px-2.5 py-1.5 min-h-[44px]">
-              + Log Day
+              + Log
             </Button>
           </Link>
         </div>
