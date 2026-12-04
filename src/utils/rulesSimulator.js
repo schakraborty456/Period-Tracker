@@ -10,10 +10,10 @@ const EXPLICIT_SUBCOLLECTIONS = new Set(['periods', 'dailyLogs', 'doctorVisits',
 const AI_DAILY_CAP = 50;
 const DATE_ID_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
-function hasOnlyAllowedUsageKeys(data) {
+function hasExactAllowedUsageKeys(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
   const keys = Object.keys(data);
-  return keys.length > 0 && keys.every((k) => k === 'count' || k === 'updatedAt');
+  return keys.length === 2 && keys.includes('count') && keys.includes('updatedAt');
 }
 
 /**
@@ -118,10 +118,10 @@ export function evaluateFirestoreRule(path, operation, auth, context = {}) {
 
     const { existingData = null, newData = null } = context;
 
-    if (!hasOnlyAllowedUsageKeys(newData)) {
+    if (!hasExactAllowedUsageKeys(newData)) {
       return {
         allowed: false,
-        reason: 'aiUsage write denied: only count and updatedAt keys are allowed',
+        reason: 'aiUsage write denied: keys must be exactly count and updatedAt',
       };
     }
 

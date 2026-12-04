@@ -177,6 +177,11 @@ describe('Firestore Security Rules (Task 5.5)', () => {
       });
       expect(extraFieldCreate.allowed).toBe(false);
 
+      const missingTimestampCreate = evaluateFirestoreRule(usagePath, 'create', alice, {
+        newData: { count: 1 },
+      });
+      expect(missingTimestampCreate.allowed).toBe(false);
+
       const badDateId = evaluateFirestoreRule(
         `/users/${alice.uid}/aiUsage/not-a-date`,
         'create',
@@ -247,6 +252,11 @@ describe('Firestore Security Rules (Task 5.5)', () => {
 
     it('contains explicit default-deny rule at the root', () => {
       expect(rulesContent).toMatch(/match\s*\/\{document=\*\*\s*\}\s*\{\s*allow\s+read,\s*write:\s*false;/);
+    });
+
+    it('requires exact count and updatedAt keys on aiUsage create and update', () => {
+      expect(rulesContent).toContain("hasAll(['count', 'updatedAt'])");
+      expect(rulesContent).toContain("hasOnly(['count', 'updatedAt'])");
     });
   });
 });

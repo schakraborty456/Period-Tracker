@@ -31,11 +31,13 @@ service cloud.firestore {
 
         allow create: if isOwner(userId)
           && usageDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && request.resource.data.keys().hasAll(['count', 'updatedAt'])
           && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
           && request.resource.data.count == 1;
 
         allow update: if isOwner(userId)
           && usageDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && request.resource.data.keys().hasAll(['count', 'updatedAt'])
           && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
           && request.resource.data.count is int
           && resource.data.count < 50

@@ -24,3 +24,18 @@
 - **Truncation metadata & UI**: Added `askAssistantWithMeta` in `src/services/ai.js` returning `{ text, truncated }` (`truncated = candidates[0].finishReason === 'MAX_TOKENS'`) while keeping `askAssistant` working for existing callers/tests. Updated `src/pages/Assistant.jsx` to call `askAssistantWithMeta` and render `"This answer was cut short. Ask me to continue."` below truncated messages. Kept existing `New chat` button as is.
 - **Verification**: `npm test` passed (`38` test files, `473` tests); `npm run build` passed (`16.29s`).
 - **Not verified**: Live Gemini API call against `gemini-3.5-flash-lite` and real `MAX_TOKENS` finishReason from Google servers (unit-tested with mocked SDK responses only).
+
+## Phase D: Security hardening
+- **Status**: Done
+- **Firestore rules (`firestore.rules`)**: Verified explicit `isOwner(userId)` matches (`users/{userId}`, `periods`, `dailyLogs`, `doctorVisits`, `aiUsage/{usageDate}`) with root default-deny (`allow read, write: false`). Tightened `aiUsage` create and update rules to enforce exact keys (`hasAll(['count', 'updatedAt']) && hasOnly(['count', 'updatedAt'])`) alongside date ID `^\d{4}-\d{2}-\d{2}$`, `count == 1` on create, monotonic `+1` update `<= 50`, and `delete` permitted only after parent profile doc deletion (`!exists(/databases/$(database)/documents/users/$(userId))`).
+- **`src/services/firestore.js` compatibility check**:
+  - `users/{userId}`: `saveUserProfile`, `updateRiskConsent`, `updateAiConsent`, `getUserProfile`, `saveOnboardingData` (part 1) -> owner read/write OK.
+  - `periods`: `addPeriod`, `getUserPeriods`, `saveOnboardingData` (part 2), `recordNewPeriodAndRecalculate` -> owner read/write + profile update OK.
+  - `dailyLogs`: `saveDailyLog`, `getDailyLog`, `getUserDailyLogs` -> owner read/write OK.
+  - `doctorVisits`: `saveDoctorVisit`, `getUserDoctorVisits`, `getUpcomingDoctorVisit`, `updateDoctorVisitStatus`, `deleteDoctorVisit` -> owner read/write OK.
+  - `aiUsage`: `getAiUsageToday` (owner read), `reserveAiQuestion` (transaction `set({ count, updatedAt }, { merge: true })` creating `count: 1` or incrementing `+1 <= 50`) -> OK.
+  - `deleteUserAllData`: deletes `periods`, `dailyLogs`, `doctorVisits`, deletes `users/{userId}` profile doc first, then deletes `aiUsage` docs (satisfies `!exists(...)` delete guard) -> OK.
+- **Rules tests (`src/services/firestoreRules.test.js`)**: Honest note: `firestoreRules.test.js` runs against `src/utils/rulesSimulator.js` (a pure JS simulator, NOT a live Firebase Firestore Emulator). Updated simulator and added test coverage rejecting missing `updatedAt` key (`{ count: 1 }`) alongside existing owner/cross-user/unauthenticated/undeclared-subcollection/`aiUsage` cap tests (`24` tests passing). Added manual publish + two-account isolation verification steps to `docs/RELEASE_CHECKLIST.md`.
+- **`npm audit` summary**: `19 vulnerabilities (9 moderate, 6 high, 4 critical)` — audit recorded only; zero packages modified or upgraded.
+- **Verification**: `npm test` passed (`38` test files, `474` tests); `npm run build` passed (`15.94s`).
+- **Not verified**: Live Firebase Firestore Emulator or deployed Cloud Firestore rules evaluation (awaiting owner publish & two-account test in `docs/RELEASE_CHECKLIST.md`).
