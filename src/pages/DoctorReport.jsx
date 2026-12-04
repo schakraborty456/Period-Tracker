@@ -39,7 +39,9 @@ export default function DoctorReport() {
 
         setReportData(data);
       } catch (err) {
-        console.error('Error generating doctor report:', err);
+        if (import.meta.env.DEV) {
+          console.error('Error generating doctor report:', err?.code || 'unknown');
+        }
         setError('Failed to generate report data. Please check your connection and try again.');
       } finally {
         setLoading(false);

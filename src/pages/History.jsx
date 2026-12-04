@@ -45,7 +45,9 @@ export default function History() {
       setPeriods(userPeriods || []);
       setDailyLogs(userLogs || []);
     } catch (err) {
-      console.error('Error loading cycle history:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error loading cycle history:', err?.code || 'unknown');
+      }
       setError('Could not load your cycle history. Please check your connection and try again.');
     } finally {
       setLoading(false);

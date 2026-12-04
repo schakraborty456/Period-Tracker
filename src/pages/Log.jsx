@@ -125,7 +125,9 @@ export default function Log() {
         );
         setMarkAsNewPeriod(suggestion.shouldSuggest);
       } catch (err) {
-        console.error('Error loading daily log:', err);
+        if (import.meta.env.DEV) {
+          console.error('Error loading daily log:', err?.code || 'unknown');
+        }
         setErrorMessage('Unable to load logs for this date. You can still create a new entry.');
       } finally {
         setLoading(false);
@@ -245,7 +247,9 @@ export default function Log() {
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 5000);
     } catch (err) {
-      console.error('Failed to save daily log:', err);
+      if (import.meta.env.DEV) {
+        console.error('Failed to save daily log:', err?.code || 'unknown');
+      }
       setErrorMessage('Could not save your log. Please check your connection and try again.');
     } finally {
       setSaving(false);

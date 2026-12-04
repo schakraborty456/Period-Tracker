@@ -116,7 +116,9 @@ export default function Tips() {
           }
         }
       } catch (err) {
-        console.error('Error loading user phase for tips:', err);
+        if (import.meta.env.DEV) {
+          console.error('Error loading user phase for tips:', err?.code || 'unknown');
+        }
       } finally {
         setLoading(false);
       }

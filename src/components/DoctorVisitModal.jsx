@@ -76,7 +76,9 @@ export default function DoctorVisitModal({
       }
       onClose();
     } catch (err) {
-      console.error('Failed to save doctor visit reminder:', err);
+      if (import.meta.env.DEV) {
+        console.error('Failed to save doctor visit reminder:', err?.code || 'unknown');
+      }
       setError('Could not save reminder. Please try again.');
     } finally {
       setSaving(false);

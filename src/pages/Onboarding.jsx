@@ -109,7 +109,9 @@ export default function Onboarding({ onComplete }) {
         navigate('/');
       }
     } catch (err) {
-      console.error('Error saving onboarding data:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error saving onboarding data:', err?.code || 'unknown');
+      }
       setSubmitError('Failed to save your details to Firebase. Please check your connection and try again.');
     } finally {
       setSaving(false);

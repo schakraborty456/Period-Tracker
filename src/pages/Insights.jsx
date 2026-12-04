@@ -62,7 +62,9 @@ export default function Insights() {
       setPeriods(userPeriods || []);
       setDailyLogs(userLogs || []);
     } catch (err) {
-      console.error('Error loading insights data:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error loading insights data:', err?.code || 'unknown');
+      }
       setError('Could not load your cycle data. Please check your connection and try again.');
     } finally {
       setLoading(false);
@@ -76,7 +78,9 @@ export default function Insights() {
       await updateRiskConsent(currentUser.uid, true);
       setProfile((prev) => ({ ...(prev || {}), riskConsent: true }));
     } catch (err) {
-      console.error('Error updating consent:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error updating consent:', err?.code || 'unknown');
+      }
       alert('Could not save your consent preference. Please try again.');
     } finally {
       setConsentUpdating(false);
@@ -91,7 +95,9 @@ export default function Insights() {
       setProfile((prev) => ({ ...(prev || {}), riskConsent: false }));
       setShowRevokeModal(false);
     } catch (err) {
-      console.error('Error revoking consent:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error revoking consent:', err?.code || 'unknown');
+      }
       alert('Could not update your preference. Please try again.');
     } finally {
       setConsentUpdating(false);

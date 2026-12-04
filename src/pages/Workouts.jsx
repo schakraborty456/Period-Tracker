@@ -91,7 +91,9 @@ export default function Workouts() {
           }
         }
       } catch (err) {
-        console.error('Error loading current phase for workouts:', err);
+        if (import.meta.env.DEV) {
+          console.error('Error loading current phase for workouts:', err?.code || 'unknown');
+        }
       } finally {
         setLoading(false);
       }

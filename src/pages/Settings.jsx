@@ -58,7 +58,9 @@ export default function Settings() {
           setRiskConsent(Boolean(profile.riskConsent));
         }
       } catch (err) {
-        console.error('Error loading settings profile:', err);
+        if (import.meta.env.DEV) {
+          console.error('Error loading settings profile:', err?.code || 'unknown');
+        }
         setErrorMessage('Unable to load profile data.');
       } finally {
         setLoading(false);
@@ -112,7 +114,9 @@ export default function Settings() {
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (err) {
-      console.error('Failed to update profile settings:', err);
+      if (import.meta.env.DEV) {
+        console.error('Failed to update profile settings:', err?.code || 'unknown');
+      }
       setErrorMessage('Failed to save settings. Please try again.');
     } finally {
       setSaving(false);
@@ -136,7 +140,9 @@ export default function Settings() {
       // 3. Redirect to signup
       navigate('/signup', { replace: true });
     } catch (err) {
-      console.error('Error deleting account and data:', err);
+      if (import.meta.env.DEV) {
+        console.error('Error deleting account and data:', err?.code || 'unknown');
+      }
       if (err.code === 'auth/requires-recent-login') {
         setErrorMessage(
           'For security, you must have logged in recently to delete your account. Please sign out, sign in again, and retry.'
@@ -260,11 +266,10 @@ export default function Settings() {
                           key={d.key}
                           type="button"
                           onClick={() => setDietPreference(d.key)}
-                          className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1 ${
-                            isSelected
+                          className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1 ${isSelected
                               ? 'border-primary bg-primary-soft/60 shadow-xs ring-1 ring-primary/40 font-semibold text-primary'
                               : 'border-pink-100/90 bg-white hover:border-pink-200 text-textMuted'
-                          }`}
+                            }`}
                         >
                           <span className="text-lg">{d.icon}</span>
                           <span className="text-[11px] font-medium leading-tight text-textMain">
@@ -366,7 +371,9 @@ export default function Settings() {
                       try {
                         await updateAiConsent(currentUser.uid, nextVal);
                       } catch (err) {
-                        console.error('Failed to update AI consent:', err);
+                        if (import.meta.env.DEV) {
+                          console.error('Failed to update AI consent:', err?.code || 'unknown');
+                        }
                       }
                     }
                   }}
@@ -442,11 +449,10 @@ export default function Settings() {
                       type="button"
                       onClick={() => setTheme(opt.id)}
                       aria-pressed={isSelected}
-                      className={`min-h-[52px] p-2.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1 ${
-                        isSelected
+                      className={`min-h-[52px] p-2.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center gap-1 ${isSelected
                           ? 'border-primary bg-primary-soft/70 shadow-xs ring-1 ring-primary/40 font-bold text-primary'
                           : 'border-pink-100/90 bg-white text-textMuted hover:border-pink-200 hover:text-textMain'
-                      }`}
+                        }`}
                     >
                       <span className="text-lg">{opt.icon}</span>
                       <span className="text-xs leading-tight text-textMain">{opt.label}</span>

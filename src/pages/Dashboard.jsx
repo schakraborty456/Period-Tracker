@@ -68,7 +68,9 @@ export default function Dashboard() {
         setRecentLogs((userLogs || []).slice(0, 5));
         setUpcomingVisit(userVisit || null);
       } catch (err) {
-        console.error('Error loading user data from Firestore:', err);
+        if (import.meta.env.DEV) {
+          console.error('Error loading user data from Firestore:', err?.code || 'unknown');
+        }
       } finally {
         setLoading(false);
       }
@@ -99,7 +101,9 @@ export default function Dashboard() {
       await updateDoctorVisitStatus(currentUser.uid, visit.id, 'completed');
       setUpcomingVisit(null);
     } catch (err) {
-      console.error('Failed to complete doctor visit:', err);
+      if (import.meta.env.DEV) {
+        console.error('Failed to complete doctor visit:', err?.code || 'unknown');
+      }
     }
   }
 
@@ -108,7 +112,9 @@ export default function Dashboard() {
       setLoggingOut(true);
       await logout();
     } catch (err) {
-      console.error('Failed to log out', err);
+      if (import.meta.env.DEV) {
+        console.error('Failed to log out:', err?.code || 'unknown');
+      }
     } finally {
       setLoggingOut(false);
     }
@@ -124,13 +130,13 @@ export default function Dashboard() {
   const cycleSummary =
     periods[0]?.startDate && profile
       ? calculateCycleSummary(
-          periods[0].startDate,
-          {
-            cycleLength: profile.avgCycleLength,
-            cycleHistory: cycleLengths.length > 0 ? cycleLengths : [profile.avgCycleLength],
-          },
-          profile.avgPeriodLength
-        )
+        periods[0].startDate,
+        {
+          cycleLength: profile.avgCycleLength,
+          cycleHistory: cycleLengths.length > 0 ? cycleLengths : [profile.avgCycleLength],
+        },
+        profile.avgPeriodLength
+      )
       : null;
 
   // Red-flag clinical escalation detection (Task 6.2f: no period 90d, bleeding >7d, severe pain)
@@ -165,7 +171,9 @@ export default function Dashboard() {
       setSavingWater(true);
       await saveDailyLog(currentUser.uid, todayStr, mergedTodayLog);
     } catch (err) {
-      console.error('Failed to update quick water intake:', err);
+      if (import.meta.env.DEV) {
+        console.error('Failed to update quick water intake:', err?.code || 'unknown');
+      }
       setAllLogs(prevLogs);
       setRecentLogs(prevLogs.slice(0, 5));
       setWaterError('Could not save your water update. Please try again.');
@@ -296,15 +304,15 @@ export default function Dashboard() {
                   <h2 className="text-xl sm:text-2xl font-bold font-heading text-textMain">
                     {cycleSummary.isLate
                       ? t('dashboard.heroLate', {
-                          days: cycleSummary.daysLate,
-                          unit:
-                            cycleSummary.daysLate > 1
-                              ? t('common.days')
-                              : t('common.day'),
-                        })
+                        days: cycleSummary.daysLate,
+                        unit:
+                          cycleSummary.daysLate > 1
+                            ? t('common.days')
+                            : t('common.day'),
+                      })
                       : cycleSummary.daysUntilNextPeriod === 0
-                      ? t('dashboard.heroToday')
-                      : t('dashboard.heroCountdown', {
+                        ? t('dashboard.heroToday')
+                        : t('dashboard.heroCountdown', {
                           days: cycleSummary.daysUntilNextPeriod,
                         })}
                   </h2>
@@ -477,11 +485,10 @@ export default function Dashboard() {
                   return (
                     <div
                       key={p.key}
-                      className={`p-3 rounded-xl border transition-all ${
-                        isActive
+                      className={`p-3 rounded-xl border transition-all ${isActive
                           ? 'border-primary bg-primary-soft/40 shadow-xs ring-1 ring-primary/30'
                           : 'border-pink-100/80 bg-background/50'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-base">{p.icon}</span>
