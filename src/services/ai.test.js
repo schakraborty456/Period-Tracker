@@ -247,6 +247,28 @@ describe('src/services/ai.js - AI Service, Sanitization & Input Limits', () => {
       expect(prompt).toContain('This is general information, not medical advice.');
     });
 
+    it('contains zero specific drug names or banned promotional/curative phrases in system prompts', () => {
+      const forbiddenInPrompt = [
+        /\bibuprofen\b/i,
+        /\bparacetamol\b/i,
+        /\bmefenamic\b/i,
+        /\bmetformin\b/i,
+        /\baspirin\b/i,
+        /\btranexamic\b/i,
+        /\blevothyroxine\b/i,
+        /\bbirth\s+control\b/i,
+        /\bguarantee(d|s)?\b/i,
+        /\bdetox(ification|ing|s)?\b/i,
+        /\bboost(s|ing)?\s+immunity\b/i,
+        /\bimprove(s|d|ing)?\s+fertility\b/i,
+      ];
+      const patternPrompt = buildPatternInsightsPrompt('en');
+      for (const regex of forbiddenInPrompt) {
+        expect(prompt).not.toMatch(regex);
+        expect(patternPrompt).not.toMatch(regex);
+      }
+    });
+
     it('includes every condition id and title from getAllConditions() in the Markdown manifest', () => {
       const allConditions = getAllConditions();
       expect(allConditions.length).toBe(11);

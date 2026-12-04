@@ -53,3 +53,52 @@
 - **`docs/RELEASE_CHECKLIST.md`**: Wrote complete numbered owner checklist covering `.firebaserc` setup, `firestore.rules` deploy and two-account isolation test, 21-row manual walkthrough table, live Gemini troubleshooting (`403` App Check, `404` model, `429` quota), `firebase login` / `npm run build` / `firebase deploy` commands, reCAPTCHA & Auth authorized domain confirmation, README & screenshots update, and App Check debug token cleanup.
 - **Verification**: `npm test` passed (`38` test files, `474` tests); `npm run build` passed (`15.48s`).
 - **Not verified**: Firebase Hosting deploy and live site authentication/AI flow (explicitly deferred to owner).
+
+## Phase G: Final audit
+
+### Audit Checklist Results
+- **`npm test` & `npm run build`**: **PASS** — `38` test files, `475` tests passed (`0` failures); `vite build` succeeded in `14.61s` (`429` modules transformed, `13` PWA precache entries).
+- **`.env` & tracked secret scan**: **PASS** — `git check-ignore .env` returned `.env`; `git grep -n -E "6Lc|AIza"` returned zero matches across all tracked files; `.env.example` contains placeholders only.
+- **Console logging, `dangerouslySetInnerHTML`, & dependencies**: **PASS** — `src/` contains zero `dangerouslySetInnerHTML` usage (mentioned only in `src/components/AiMessageRenderer.jsx` comments explaining safe rendering) and zero logging of user questions, answers, symptoms, notes, or dates (`console.error` calls are guarded by `import.meta.env.DEV` logging `err?.code || 'unknown'`); `git diff 4938def -- package.json` returned empty (zero new or upgraded dependencies compared to commit `4938def`).
+- **Route & Page Smoke Coverage**: **PASS** — All `15` page components (`Login`, `Signup`, `Onboarding`, `Dashboard`, `Log`, `History`, `Tips`, `Workouts`, `Insights`, `Conditions`, `ConditionDetail`, `DoctorReport`, `Settings`, `Privacy`, `Assistant`) render in `src/pages/pagesSmoke.test.jsx` across realistic, empty, and partial data states, covering every route in `src/App.jsx` (`/`, `/onboarding`, `/log`, `/history`, `/tips`, `/insights`, `/workouts`, `/report`, `/doctor-report` alias to `<DoctorReport />`, `/conditions`, `/conditions/:id` dynamically across all 11 conditions, `/assistant`, `/settings`, `/privacy`, `/login`, `/signup`).
+- **Safety, Banned-Words, Red-Flag Ordering & AI Limits**: **PASS** —
+  - Banned-words scans cover all `11` conditions in `src/data/conditions.test.js` AND `buildSystemPrompt()` / `buildPatternInsightsPrompt()` in `src/services/ai.test.js` (`contains zero specific drug names or banned promotional/curative phrases in system prompts`).
+  - `self_harm` and red-flag keyword suites pass (`47` tests in `src/utils/aiRedFlagCheck.test.js`).
+  - Red-flag intercept runs before consent, quota reservation, and AI calls (verified by `src/pages/Assistant.test.jsx` Flow 1: `"1. Red-flag stop: intercepts critical symptom, shows caution highlight and link to condition, and stops without reserving or calling AI"` and Flow 2/3 gating consent/counter).
+  - Zero-PII context sanitization (`sanitizeContext` & `sanitizePatternSummary` in `src/services/ai.test.js`, `src/utils/aiContextBuilder.test.js`) and question/history bounds (`MAX_QUESTION_CHARS = 600`, `MAX_HISTORY_TURNS = 6`, `1000`-char turn cap in `src/services/ai.test.js`) pass.
+- **`Tasks.md` & `Memory.md`**: **PASS** — Unticked tasks documented below; `Memory.md` Current Status updated.
+- **`npm audit` summary**: **PASS (recorded)** — `19 vulnerabilities (9 moderate, 6 high, 4 critical)` (`npm audit` output recorded without modifying dependencies).
+- **Live Firebase / Browser Runtime Checks**: **UNVERIFIED** — Live Gemini Developer API call (`gemini-3.5-flash-lite`), deployed `firestore.rules` enforcement against real Firebase auth accounts, Firebase Hosting deploy, App Check reCAPTCHA token verification, and real browser screenshots cannot run in this offline/test environment and require owner verification.
+
+### Unticked Items in `Tasks.md` (and Why)
+- `0.3` Enable Authentication (Email/Password), `0.4` Create Firestore database, `0.6` Install Node.js & Firebase CLI — owner Firebase Console / workstation preparation tasks.
+- `5.6` Deploy to Firebase Hosting — held back intentionally (`docs/RELEASE_CHECKLIST.md` step 5; do not deploy automatically).
+- `5.7` Nutrition content reviewed by an expert — requires clinical/nutritionist sign-off from owner.
+- `7.2` AI daily smart tip on the Dashboard, `7.3` Myths vs facts & hygiene guide, `7.4` Private/discreet mode, `7.5` Ask an expert — optional Version 3 scope beyond Phases A–G finishing pass (`7.1` completed and ticked).
+
+---
+
+## FINAL REPORT
+
+### Done (Verified Locally on `main`)
+1. **Phase A**: Verified git state & 5-tab `BottomNav`; stripped all health/tracker/notes/doctor details from Google Calendar & `.ics` exports (`"Doctor visit"`, date/time, optional place only); guarded DEV-only error code logs & verified zero `dangerouslySetInnerHTML`.
+2. **Phase B**: Added `WATER_GOAL_GLASSES = 8` (`src/data/symptoms.js`) with `"Today X of 8 glasses"` progress on Daily Log & Dashboard recent-logs card; shared cycle constants (`21–38d`) from `cycleCalculator.js`; upgraded History SVG chart to 12 cycles with accessible text summary, Past Cycles list, and conditional 30-day average pain/water summary; verified irregular alert and full History smoke coverage.
+3. **Phase C**: Audited Firebase AI Logic docs (`gemini-2.5-flash` deprecated/auto-routed Dec 1, 2026) and switched to `gemini-3.5-flash-lite`; verified `ThinkingConfig` & `FinishReason` in `@firebase/ai` `.d.ts` types and raised `MAX_OUTPUT_TOKENS` to `1200`; implemented `askAssistantWithMeta` (`{ text, truncated }`) and calm truncation notice in `Assistant.jsx`.
+4. **Phase D**: Tightened `firestore.rules` `aiUsage` exact-keys constraint (`hasAll` + `hasOnly`), verified all `src/services/firestore.js` queries/transactions/erasure order, extended `rulesSimulator.js` & `firestoreRules.test.js`, and recorded `npm audit` summary (`19` total: `9` moderate, `6` high, `4` critical).
+5. **Phase E**: Updated `Privacy.jsx` and `AiConsentModal.jsx` with simple Google processing, learning/portfolio scope, in-memory chat, and Settings deletion disclosures; rewrote `README.md` matching implemented code and created `docs/screenshots/.gitkeep`.
+6. **Phase F**: Configured `firebase.json` hosting rewrites & cache headers and wrote `docs/RELEASE_CHECKLIST.md`.
+7. **Phase G**: Ran full final audit (`38` test files, `475` tests passing; `npm run build` passed in `14.61s`).
+
+### UNVERIFIED (Needs Owner)
+- Publishing `firestore.rules` to Firebase and running the manual two-account cross-user isolation check (automated tests only run JS rules simulation).
+- Live Gemini call against `gemini-3.5-flash-lite` + App Check debug/reCAPTCHA Enterprise verification and visual UI verification at `360px` / desktop.
+- Deploying to Firebase Hosting (`5.6`) and capturing live screenshots for `docs/screenshots/` and updating `README.md` Live Demo link.
+- Medical/nutritionist content validation (`5.7`).
+
+### Exact Order of Your Next Steps
+1. Create `.firebaserc` (or run `firebase use --add`) with your Firebase project ID.
+2. Run `firebase deploy --only firestore:rules` and execute the Two-Account Privacy Test in `docs/RELEASE_CHECKLIST.md`.
+3. Run `npm run dev`, register your App Check debug token UUID in Firebase Console, and complete the 21-item Manual Walkthrough Table (including live Gemini Q&A, Bangla/Banglish prompt, red-flag network check, and Settings account deletion).
+4. Push local `main` commits to GitHub when ready (`git push origin main`).
+5. Run `firebase login && npm run build && firebase deploy --only hosting`.
+6. Confirm `<your-project>.web.app` and `<your-project>.firebaseapp.com` are listed in both reCAPTCHA Enterprise and Firebase Auth Authorized Domains, re-test Signup/Login/Google Sign-In/AI on the live URL, capture screenshots into `docs/screenshots/`, update the Live Demo link in `README.md`, and remove temporary App Check debug tokens.

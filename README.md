@@ -140,7 +140,7 @@ Run the full automated suite with:
 npm test
 ```
 
-Current automated coverage: **38 test files, 474 tests passing** covering deterministic cycle math, risk screening, red-flag detection, pattern insights, conditions banned-words enforcement, AI service sanitization & truncation handling, Firestore rules simulation, React component flows, and full page render smoke tests.
+Current automated coverage: **38 test files, 475 tests passing** covering deterministic cycle math, risk screening, red-flag detection, pattern insights, conditions banned-words enforcement, AI service sanitization & truncation handling, Firestore rules simulation, React component flows, and full page render smoke tests.
 
 ---
 
