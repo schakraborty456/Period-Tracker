@@ -16,3 +16,11 @@
 - **Irregular cycle notice & tests**: Verified `IrregularCycleAlert` already renders on `Dashboard.jsx` and `History.jsx` smoke tests cover realistic, empty, and partial data in `src/pages/pagesSmoke.test.jsx`. Added new unit tests in `src/utils/historyHelpers.test.js` and `src/components/WaterTrackerCard.test.jsx`.
 - **Verification**: `npm test` passed (`38` test files, `470` tests); `npm run build` passed (`17.65s`).
 - **Not verified**: Visual browser rendering at `360px` / screen-reader manual walkthrough (Vitest jsdom & Vite build verified).
+
+## Phase C: AI polish
+- **Status**: Done
+- **Model check**: Checked official Firebase AI Logic docs (`firebase.google.com/docs/ai-logic/models` and deprecation/thinking docs via web search). Docs show `gemini-2.5-flash` deprecated / auto-routed starting Dec 1, 2026; updated `AI_MODEL_NAME` in `src/services/ai.js` from `'gemini-2.5-flash'` to `'gemini-3.5-flash-lite'` (stable, non-preview, zero-billing general-use model on Gemini Developer API).
+- **Thinking config & output budget**: Inspected installed `@firebase/ai` `.d.ts` types (`requests.d.ts`, `enums.d.ts`) confirming `GenerationConfig.thinkingConfig?: ThinkingConfig` (`thinkingBudget?: number`, `thinkingLevel?: ThinkingLevel`) and `FinishReason.MAX_TOKENS === 'MAX_TOKENS'`. Because Firebase docs note `thinkingBudget: 0` is unsupported / may error on newer 3.x routing targets, raised `MAX_OUTPUT_TOKENS` from `700` to `1200` for clean headroom.
+- **Truncation metadata & UI**: Added `askAssistantWithMeta` in `src/services/ai.js` returning `{ text, truncated }` (`truncated = candidates[0].finishReason === 'MAX_TOKENS'`) while keeping `askAssistant` working for existing callers/tests. Updated `src/pages/Assistant.jsx` to call `askAssistantWithMeta` and render `"This answer was cut short. Ask me to continue."` below truncated messages. Kept existing `New chat` button as is.
+- **Verification**: `npm test` passed (`38` test files, `473` tests); `npm run build` passed (`16.29s`).
+- **Not verified**: Live Gemini API call against `gemini-3.5-flash-lite` and real `MAX_TOKENS` finishReason from Google servers (unit-tested with mocked SDK responses only).

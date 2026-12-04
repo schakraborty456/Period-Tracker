@@ -3,9 +3,9 @@ import { ai } from '../firebase';
 import { getAllConditions } from '../data/conditions';
 import { RISK_FLAGS } from '../data/riskFlags';
 
-// STABLE, non-preview model verified on Firebase AI Logic supported models page
-export const AI_MODEL_NAME = 'gemini-2.5-flash';
-export const MAX_OUTPUT_TOKENS = 700;
+// STABLE, non-preview, zero-billing model verified on Firebase AI Logic supported models page
+export const AI_MODEL_NAME = 'gemini-3.5-flash-lite';
+export const MAX_OUTPUT_TOKENS = 1200;
 export const MAX_QUESTION_CHARS = 600;
 export const MAX_HISTORY_TURNS = 6;
 
@@ -214,16 +214,17 @@ export function normalizeAIError(error) {
 }
 
 /**
- * Sends a question and cycle context to the Gemini model via Firebase AI Logic.
+ * Sends a question and cycle context to the Gemini model via Firebase AI Logic
+ * and returns both the trimmed text and whether output hit MAX_TOKENS.
  * Never logs user questions, context, or AI responses to the console.
  *
  * @param {object} params
  * @param {string} params.question User prompt text
  * @param {object|string} [params.context] Cycle context (sanitized to zero-PII; strings ignored)
  * @param {Array} [params.history] Prior conversation history [{ role: 'user'|'model'|'assistant', parts|text }]
- * @returns {Promise<string>} Generated response text
+ * @returns {Promise<{ text: string, truncated: boolean }>}
  */
-export async function askAssistant({ question, context, history } = {}) {
+export async function askAssistantWithMeta({ question, context, history } = {}) {
   const trimmedQuestion = typeof question === 'string' ? question.trim() : '';
   if (!trimmedQuestion || trimmedQuestion.length > MAX_QUESTION_CHARS) {
     const message = !trimmedQuestion
@@ -290,10 +291,26 @@ export async function askAssistant({ question, context, history } = {}) {
       result = await model.generateContent(promptText);
     }
 
-    return extractAiResponseText(result);
+    const text = extractAiResponseText(result);
+    const finishReason = result?.response?.candidates?.[0]?.finishReason;
+    const truncated = finishReason === 'MAX_TOKENS';
+
+    return { text, truncated };
   } catch (err) {
     throw normalizeAIError(err);
   }
+}
+
+/**
+ * Sends a question and cycle context to the Gemini model via Firebase AI Logic.
+ * Returns only the response text for callers that do not inspect metadata.
+ *
+ * @param {object} params
+ * @returns {Promise<string>} Generated response text
+ */
+export async function askAssistant(params = {}) {
+  const { text } = await askAssistantWithMeta(params);
+  return text;
 }
 
 /**

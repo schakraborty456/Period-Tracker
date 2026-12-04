@@ -23,7 +23,7 @@ import { formatLocalDate } from '../utils/dateHelpers';
 import { checkAiRedFlags } from '../utils/aiRedFlagCheck';
 import { buildAiCycleContext } from '../utils/aiContextBuilder';
 import {
-  askAssistant,
+  askAssistantWithMeta,
   MAX_QUESTION_CHARS,
   MAX_HISTORY_TURNS,
 } from '../services/ai';
@@ -212,8 +212,8 @@ export default function Assistant() {
       // Step (5): Build cycle context
       const context = buildCurrentContext();
 
-      // Step (6): Call askAssistant
-      const answer = await askAssistant({
+      // Step (6): Call askAssistantWithMeta
+      const { text: answer, truncated } = await askAssistantWithMeta({
         question: questionText,
         context,
         history: priorHistory,
@@ -224,6 +224,7 @@ export default function Assistant() {
         id: `asst-${Date.now()}`,
         role: 'assistant',
         text: answer,
+        truncated: Boolean(truncated),
         timestamp: Date.now(),
       };
       setMessages((prev) => [...prev, asstMsg]);
@@ -519,6 +520,11 @@ export default function Assistant() {
                     <span>Assistant Guide</span>
                   </div>
                   <AiMessageRenderer content={msg.text} />
+                  {msg.truncated && (
+                    <p className="text-[11px] font-medium text-amber-800 dark:text-amber-200 bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50 rounded-lg px-2.5 py-1.5">
+                      This answer was cut short. Ask me to continue.
+                    </p>
+                  )}
                   <div className="pt-2 border-t border-pink-100/80 flex items-start gap-1.5 text-[10px] text-textMuted leading-normal">
                     <span aria-hidden="true" className="shrink-0 mt-0.5">
                       ℹ️

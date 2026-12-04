@@ -6,6 +6,7 @@ import {
   MAX_HISTORY_TURNS,
   buildSystemPrompt,
   askAssistant,
+  askAssistantWithMeta,
   normalizeAIError,
   sanitizeContext,
   sanitizePatternSummary,
@@ -698,6 +699,38 @@ describe('src/services/ai.js - AI Service, Sanitization & Input Limits', () => {
     it('throws normalized invalid-input error when patternSummary is missing or empty', async () => {
       await expect(generatePatternInsights({ patternSummary: null })).rejects.toMatchObject({
         code: 'invalid-input',
+      });
+    });
+  });
+
+  describe('askAssistantWithMeta() & Truncation Detection (Phase C)', () => {
+    it('returns { text, truncated: true } when finishReason is MAX_TOKENS', async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        response: {
+          text: () => 'Partial guide text...',
+          candidates: [{ finishReason: 'MAX_TOKENS' }],
+        },
+      });
+
+      const res = await askAssistantWithMeta({ question: 'Tell me about luteal foods' });
+      expect(res).toEqual({
+        text: 'Partial guide text...',
+        truncated: true,
+      });
+    });
+
+    it('returns { text, truncated: false } when finishReason is STOP or absent', async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        response: {
+          text: () => 'Complete guide text.',
+          candidates: [{ finishReason: 'STOP' }],
+        },
+      });
+
+      const res = await askAssistantWithMeta({ question: 'Tell me about follicular foods' });
+      expect(res).toEqual({
+        text: 'Complete guide text.',
+        truncated: false,
       });
     });
   });

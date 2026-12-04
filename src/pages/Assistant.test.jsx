@@ -84,9 +84,16 @@ const mockAskAssistant = vi.fn(async () => 'This is a helpful, friendly period a
 
 vi.mock('../services/ai', () => ({
   askAssistant: (...args) => mockAskAssistant(...args),
+  askAssistantWithMeta: async (...args) => {
+    const res = await mockAskAssistant(...args);
+    if (res && typeof res === 'object' && 'text' in res) {
+      return { text: res.text, truncated: Boolean(res.truncated) };
+    }
+    return { text: res, truncated: false };
+  },
   MAX_QUESTION_CHARS: 600,
   MAX_HISTORY_TURNS: 6,
-  AI_MODEL_NAME: 'gemini-2.5-flash',
+  AI_MODEL_NAME: 'gemini-3.5-flash-lite',
   normalizeAIError: (err) => err,
   sanitizeContext: (c) => c,
 }));
@@ -558,6 +565,37 @@ describe('Assistant Page Flow Tests (Task 6.5a)', () => {
       expect(screen.getByText('Why do cycles change?')).toBeTruthy();
       // Suggestions bar should appear
       expect(screen.getByText(/💡 Suggestions:/i)).toBeTruthy();
+    });
+  });
+
+  // Flow 12: Truncation notice when finishReason hits MAX_TOKENS (Phase C)
+  it('12. Truncation notice: shows calm continuation prompt when answer is truncated', async () => {
+    mockAskAssistant.mockResolvedValueOnce({
+      text: 'Here are the first few nutrition ideas...',
+      truncated: true,
+    });
+
+    render(
+      <MemoryRouter>
+        <Assistant />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText(/Ask about your cycle/i)).toBeTruthy();
+    });
+
+    const input = screen.getByPlaceholderText(/Ask about your cycle/i);
+    const sendButton = screen.getByRole('button', { name: /send question/i });
+
+    fireEvent.change(input, { target: { value: 'Share meal ideas for luteal phase' } });
+    fireEvent.click(sendButton);
+
+    await waitFor(() => {
+      expect(screen.getByText('Here are the first few nutrition ideas...')).toBeTruthy();
+      expect(
+        screen.getByText('This answer was cut short. Ask me to continue.')
+      ).toBeTruthy();
     });
   });
 });
