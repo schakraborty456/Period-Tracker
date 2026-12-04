@@ -88,7 +88,7 @@ export default function AiConsentModal({
               &ldquo;Your question and cycle context are processed by Google and may be reviewed.&rdquo;
             </p>
             <p className="text-textMuted text-[11px]">
-              Our assistant uses Google&apos;s Gemini Developer API. Under Google&apos;s terms, questions and sanitized cycle details are processed by Google and may be reviewed by human reviewers to ensure service quality and safety.
+              This app is a learning and portfolio project that uses Google&apos;s Gemini Developer API. Your question and limited cycle context are processed by Google and may be reviewed to maintain service quality and safety. Chat history is not saved, and you can delete your account data anytime from Settings.
             </p>
           </div>
 
@@ -100,10 +100,10 @@ export default function AiConsentModal({
               </span>
               <div>
                 <strong className="text-textMain block font-semibold">
-                  Sanitized Cycle Context Only
+                  Limited Cycle Context Only
                 </strong>
                 <span className="text-textMuted">
-                  We send only your current phase, cycle day, diet preference, recent symptom tags (last 7 days), and non-diagnostic pattern flags to tailor tips.
+                  We send only your current phase, cycle day, diet preference, recent symptoms, pain average, and risk flag names to tailor tips.
                 </span>
               </div>
             </div>

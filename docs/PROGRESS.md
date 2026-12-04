@@ -39,3 +39,10 @@
 - **`npm audit` summary**: `19 vulnerabilities (9 moderate, 6 high, 4 critical)` — audit recorded only; zero packages modified or upgraded.
 - **Verification**: `npm test` passed (`38` test files, `474` tests); `npm run build` passed (`15.94s`).
 - **Not verified**: Live Firebase Firestore Emulator or deployed Cloud Firestore rules evaluation (awaiting owner publish & two-account test in `docs/RELEASE_CHECKLIST.md`).
+
+## Phase E: Privacy, consent and README
+- **Status**: Done
+- **Privacy & Consent wording**: Updated `src/pages/Privacy.jsx` and `src/components/AiConsentModal.jsx` so both plainly disclose Google processing/review of AI questions and limited non-PII cycle context (phase, cycle day, diet, recent symptoms, pain average, risk flag names; zero name/email/account ID), note that this is a learning/portfolio project, explain that chat history is not saved, and remind users they can delete their account data from Settings. Confirmed zero `"never leaves your device"` claims exist in `src/` or `README.md`.
+- **`README.md` & Screenshots**: Rewrote `README.md` verified strictly against existing `src/pages`, `src/utils`, and `src/data` modules; added `"Coming soon (Firebase Hosting)"` live demo section, `docs/screenshots/.gitkeep` + 7 screenshot placeholder links (`dashboard`, `daily-log`, `conditions`, `insights`, `assistant`, `history`, `doctor-report`), Node 24 LTS + `npm ci` + `.env` from `.env.example` + Firebase/App Check/AI Logic setup steps, project tree, real test counts (`38` files, `474` tests), roadmap, and educational disclaimer.
+- **Verification**: `npm test` passed (`38` test files, `474` tests); `npm run build` passed (`16.05s`).
+- **Not verified**: Actual PNG screenshots do not exist yet (placeholders created for post-deploy capture).

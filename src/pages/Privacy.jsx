@@ -150,13 +150,14 @@ export default function Privacy() {
             </div>
             <div className="text-xs text-textMuted leading-relaxed space-y-1.5 text-[11px]">
               <p>
-                Our optional AI Assistant uses Google&apos;s Gemini Developer API through Firebase AI Logic (protected by Firebase App Check). Before using the assistant, explicit opt-in consent is required, and the following safeguards apply:
+                This app is a personal learning and portfolio project. Our optional AI Assistant uses Google&apos;s Gemini Developer API through Firebase AI Logic (protected by Firebase App Check). Before using the assistant, explicit opt-in consent is required, and the following safeguards apply:
               </p>
               <ul className="list-disc list-inside space-y-1 pl-1">
-                <li>Zero personally identifiable information (no name, email, account UID, or personal journal notes) is sent to the AI model.</li>
-                <li>Only your trimmed question and sanitized cycle summary (phase, cycle day, diet preference, recent symptom tags, pain average, and risk pattern IDs) are included.</li>
-                <li>Chat history stays strictly in memory while the page is open and is never saved to Firestore or browser storage.</li>
+                <li>Zero personally identifiable information (no name, email, account user ID, or personal journal notes) is sent to Google or the AI model.</li>
+                <li>Only your trimmed question and limited cycle context (phase, cycle day, diet preference, recent symptoms, pain average, and risk flag names) are sent.</li>
+                <li>Chat history is not saved to Firestore or browser storage—it clears when you leave or start a new chat.</li>
                 <li>Daily usage tracking stores only a numeric count and timestamp (<code className="text-primary">users/{'{userId}'}/aiUsage/{'{YYYY-MM-DD}'}</code>)—never your questions or answers.</li>
+                <li>You can revoke AI consent or delete all your account data permanently anytime from Settings.</li>
                 <li>All AI answers include a medical disclaimer and redirect red-flag symptoms to a doctor right away.</li>
               </ul>
             </div>
