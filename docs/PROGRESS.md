@@ -46,3 +46,10 @@
 - **`README.md` & Screenshots**: Rewrote `README.md` verified strictly against existing `src/pages`, `src/utils`, and `src/data` modules; added `"Coming soon (Firebase Hosting)"` live demo section, `docs/screenshots/.gitkeep` + 7 screenshot placeholder links (`dashboard`, `daily-log`, `conditions`, `insights`, `assistant`, `history`, `doctor-report`), Node 24 LTS + `npm ci` + `.env` from `.env.example` + Firebase/App Check/AI Logic setup steps, project tree, real test counts (`38` files, `474` tests), roadmap, and educational disclaimer.
 - **Verification**: `npm test` passed (`38` test files, `474` tests); `npm run build` passed (`16.05s`).
 - **Not verified**: Actual PNG screenshots do not exist yet (placeholders created for post-deploy capture).
+
+## Phase F: Deploy preparation only (do not deploy)
+- **Status**: Done
+- **`firebase.json` Hosting configuration**: Added Firebase Hosting section with `"public": "dist"`, SPA rewrite (`**` -> `/index.html`), `no-cache` headers for `/index.html`, `/sw.js`, and `/registerSW.js`, and immutable `max-age=31536000` cache headers for `/assets/**`, preserving `firestore.rules`. Did NOT create `.firebaserc` because no Firebase project ID appears in any non-secret repo file.
+- **`docs/RELEASE_CHECKLIST.md`**: Wrote complete numbered owner checklist covering `.firebaserc` setup, `firestore.rules` deploy and two-account isolation test, 21-row manual walkthrough table, live Gemini troubleshooting (`403` App Check, `404` model, `429` quota), `firebase login` / `npm run build` / `firebase deploy` commands, reCAPTCHA & Auth authorized domain confirmation, README & screenshots update, and App Check debug token cleanup.
+- **Verification**: `npm test` passed (`38` test files, `474` tests); `npm run build` passed (`15.48s`).
+- **Not verified**: Firebase Hosting deploy and live site authentication/AI flow (explicitly deferred to owner).
