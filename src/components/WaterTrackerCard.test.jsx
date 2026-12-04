@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { formatLocalDate } from '../utils/dateHelpers';
+import { WATER_GOAL_GLASSES } from '../data/symptoms';
 import WaterTrackerCard from './WaterTrackerCard';
 
 function createMemoryStorage() {
@@ -34,7 +35,9 @@ describe('WaterTrackerCard (Task 6.7)', () => {
       />
     );
 
+    expect(WATER_GOAL_GLASSES).toBe(8);
     expect(screen.getByText('4 / 8 glasses')).toBeTruthy();
+    expect(screen.getByText('Today 4 of 8 glasses')).toBeTruthy();
     expect(screen.getByText('1.0 L (1000 ml)')).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('4');
     expect(screen.getByText('Warm Hydration During Bleeding')).toBeTruthy();

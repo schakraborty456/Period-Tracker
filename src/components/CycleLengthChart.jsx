@@ -16,7 +16,7 @@ import {
  */
 export default function CycleLengthChart({ periods = [], className = '' }) {
   const { cycles, averageLength, minLength, maxLength } =
-    buildCycleLengthSeries(periods, 8);
+    buildCycleLengthSeries(periods, 12);
 
   if (cycles.length === 0) {
     return (
@@ -217,6 +217,11 @@ export default function CycleLengthChart({ periods = [], className = '' }) {
           <span>Healthy reference band (21–38d)</span>
         </span>
       </div>
+
+      {/* Accessible Text Summary for Screen Readers & Quick Reading */}
+      <p className="text-xs text-textMuted bg-background/80 rounded-xl px-3 py-2 border border-pink-100/70 leading-relaxed">
+        {`Showing ${cycles.length} completed ${cycles.length > 1 ? 'cycles' : 'cycle'}: shortest ${minLength}d, longest ${maxLength}d, average ${averageLength}d. Typical adult cycle range is ${MIN_NORMAL_CYCLE_DAYS} to ${MAX_NORMAL_CYCLE_DAYS} days.`}
+      </p>
 
       {/* Summary Stats Grid */}
       <div className="grid grid-cols-3 gap-2 text-xs pt-1">

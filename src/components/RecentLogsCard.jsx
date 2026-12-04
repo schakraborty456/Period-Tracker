@@ -2,7 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { parseLocalDate, formatLocalDate, getDaysDifference } from '../utils/dateHelpers';
-import { getFlowDetails, getMoodDetails, getSymptomDetails } from '../data/symptoms';
+import {
+  getFlowDetails,
+  getMoodDetails,
+  getSymptomDetails,
+  WATER_GOAL_GLASSES,
+} from '../data/symptoms';
 import Card from './Card';
 import Button from './Button';
 
@@ -19,6 +24,9 @@ export default function RecentLogsCard({
   className = '',
 }) {
   const todayStr = formatLocalDate(new Date());
+  const todayLog = Array.isArray(logs) ? logs.find((l) => l && l.date === todayStr) : null;
+  const todayWaterGlasses =
+    todayLog && typeof todayLog.waterGlasses === 'number' ? todayLog.waterGlasses : null;
 
   function getRelativeDateLabel(dateStr) {
     if (dateStr === todayStr) return 'Today';
@@ -57,6 +65,15 @@ export default function RecentLogsCard({
           <span>→</span>
         </Link>
       </div>
+
+      {!loading && todayWaterGlasses !== null && (
+        <p className="text-xs text-sky-800 dark:text-sky-200 bg-sky-50/80 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-800/40 rounded-xl px-3 py-2 font-medium flex items-center gap-1.5">
+          <span>💧</span>
+          <span>
+            Today {todayWaterGlasses} of {WATER_GOAL_GLASSES} glasses logged
+          </span>
+        </p>
+      )}
 
       {/* Loading State */}
       {loading ? (

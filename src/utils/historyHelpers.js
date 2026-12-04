@@ -6,7 +6,13 @@ import {
   startOfMonth,
   startOfWeek,
 } from 'date-fns';
-import { formatLocalDate, getDaysDifference, parseLocalDate, addLocalDays } from './dateHelpers.js';
+import {
+  formatLocalDate,
+  getDaysDifference,
+  parseLocalDate,
+  addLocalDays,
+  subLocalDays,
+} from './dateHelpers.js';
 import {
   calculateNextPeriod,
   calculateOvulationDate,
@@ -14,13 +20,15 @@ import {
   getCurrentPhase,
   getEffectiveCycleLength,
   getCycleLengthsFromPeriods,
+  MIN_TYPICAL_CYCLE_DAYS,
+  MAX_TYPICAL_CYCLE_DAYS,
 } from './cycleCalculator.js';
 
 /**
  * Normal clinical reference bounds for adult menstrual cycle length (days).
  */
-export const MIN_NORMAL_CYCLE_DAYS = 21;
-export const MAX_NORMAL_CYCLE_DAYS = 38;
+export const MIN_NORMAL_CYCLE_DAYS = MIN_TYPICAL_CYCLE_DAYS;
+export const MAX_NORMAL_CYCLE_DAYS = MAX_TYPICAL_CYCLE_DAYS;
 
 /**
  * Phase dot metadata used in the calendar grid and legend (never relying on color alone).
@@ -221,7 +229,7 @@ export function buildMonthlyCalendarGrid({
  * @param {number} [maxCycles=8] - Maximum number of recent completed cycles to display
  * @returns {{ cycles: Array<object>, averageLength: number|null, minLength: number|null, maxLength: number|null }}
  */
-export function buildCycleLengthSeries(periods = [], maxCycles = 8) {
+export function buildCycleLengthSeries(periods = [], maxCycles = 12) {
   const sortedAsc = [...(periods || [])]
     .filter((p) => p && p.startDate)
     .sort((a, b) => (a.startDate < b.startDate ? -1 : a.startDate > b.startDate ? 1 : 0));
@@ -282,5 +290,124 @@ export function buildCycleLengthSeries(periods = [], maxCycles = 8) {
     averageLength,
     minLength,
     maxLength,
+  };
+}
+
+/**
+ * Builds a newest-first list of recorded cycles with startDate, cycleLength,
+ * and periodLength for display on the History page.
+ *
+ * @param {Array<object>} [periods=[]]
+ * @param {number} [avgPeriodLength=5]
+ * @returns {Array<{ id: string, startDate: string, cycleLength: number|null, periodLength: number, isPeriodEstimated: boolean, isCurrent: boolean }>}
+ */
+export function buildPastCyclesList(periods = [], avgPeriodLength = 5) {
+  const sortedAsc = [...(periods || [])]
+    .filter((p) => p && p.startDate)
+    .map((p) => ({ ...p, startDate: formatLocalDate(p.startDate) }))
+    .sort((a, b) => getDaysDifference(a.startDate, b.startDate));
+
+  if (sortedAsc.length === 0) return [];
+
+  const fallbackPeriodLen = Math.max(1, Number(avgPeriodLength) || 5);
+
+  const enriched = sortedAsc.map((period, idx) => {
+    const nextPeriod = sortedAsc[idx + 1] || null;
+    const derivedCycleLength =
+      typeof period.cycleLength === 'number' && period.cycleLength > 0
+        ? period.cycleLength
+        : nextPeriod
+        ? getDaysDifference(nextPeriod.startDate, period.startDate)
+        : null;
+
+    let periodLength = fallbackPeriodLen;
+    let isPeriodEstimated = true;
+    if (period.endDate) {
+      const span = getDaysDifference(period.endDate, period.startDate) + 1;
+      if (span > 0) {
+        periodLength = span;
+        isPeriodEstimated = false;
+      }
+    } else if (typeof period.periodLength === 'number' && period.periodLength > 0) {
+      periodLength = period.periodLength;
+      isPeriodEstimated = false;
+    }
+
+    return {
+      id: period.id || `cycle-${period.startDate}`,
+      startDate: period.startDate,
+      cycleLength: derivedCycleLength,
+      periodLength,
+      isPeriodEstimated,
+      isCurrent: !nextPeriod,
+    };
+  });
+
+  return enriched.reverse();
+}
+
+/**
+ * Summarizes average pain score and average water glasses across daily logs
+ * from the last 30 calendar days. Returns null if no pain or water entries exist.
+ *
+ * @param {Array<object>} [dailyLogs=[]]
+ * @param {string|Date} [today=formatLocalDate(new Date())]
+ * @returns {{ daysLogged: number, avgPainScore: number|null, painLogCount: number, avgWaterGlasses: number|null, waterLogCount: number } | null}
+ */
+export function buildThirtyDaySummary(dailyLogs = [], today = formatLocalDate(new Date())) {
+  if (!Array.isArray(dailyLogs) || dailyLogs.length === 0) return null;
+
+  const endDateStr = formatLocalDate(today);
+  const startDateStr = formatLocalDate(subLocalDays(endDateStr, 29));
+
+  const painValues = [];
+  const waterValues = [];
+  const loggedDates = new Set();
+
+  for (const log of dailyLogs) {
+    if (!log || !log.date) continue;
+    const dateStr = formatLocalDate(log.date);
+    if (dateStr < startDateStr || dateStr > endDateStr) continue;
+
+    loggedDates.add(dateStr);
+
+    if (
+      typeof log.painScore === 'number' &&
+      !Number.isNaN(log.painScore) &&
+      log.painScore >= 0 &&
+      log.painScore <= 10
+    ) {
+      painValues.push(log.painScore);
+    }
+
+    if (
+      typeof log.waterGlasses === 'number' &&
+      !Number.isNaN(log.waterGlasses) &&
+      log.waterGlasses >= 0
+    ) {
+      waterValues.push(log.waterGlasses);
+    }
+  }
+
+  if (painValues.length === 0 && waterValues.length === 0) {
+    return null;
+  }
+
+  const avgPainScore =
+    painValues.length > 0
+      ? Math.round((painValues.reduce((a, b) => a + b, 0) / painValues.length) * 10) / 10
+      : null;
+
+  const avgWaterGlasses =
+    waterValues.length > 0
+      ? Math.round((waterValues.reduce((a, b) => a + b, 0) / waterValues.length) * 10) / 10
+      : null;
+
+  return {
+    daysLogged: loggedDates.size,
+    avgPainScore,
+    painLogCount: painValues.length,
+    avgWaterGlasses,
+    waterLogCount: waterValues.length,
   };
 }

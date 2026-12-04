@@ -9,6 +9,8 @@
  * - notes: string
  */
 
+export const WATER_GOAL_GLASSES = 8;
+
 export const FLOW_OPTIONS = [
   {
     id: 'none',

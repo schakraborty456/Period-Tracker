@@ -92,6 +92,9 @@ export default function WaterTrackerCard({
               {safeGlasses} / {goalGlasses} glasses
             </span>
             <span className="text-[10px] text-textMuted block">
+              Today {safeGlasses} of {goalGlasses} glasses
+            </span>
+            <span className="text-[10px] text-textMuted block">
               {formatWaterVolume(safeGlasses)}
             </span>
           </div>

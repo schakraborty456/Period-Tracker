@@ -1,4 +1,5 @@
 import { formatLocalDate, subLocalDays } from './dateHelpers.js';
+import { WATER_GOAL_GLASSES } from '../data/symptoms.js';
 
 /**
  * hydrationHelpers.js - Pure hydration calculations & phase tips (Task 6.7).
@@ -7,7 +8,7 @@ import { formatLocalDate, subLocalDays } from './dateHelpers.js';
  */
 
 export const GLASS_SIZE_ML = 250;
-export const DEFAULT_WATER_GOAL_GLASSES = 8;
+export const DEFAULT_WATER_GOAL_GLASSES = WATER_GOAL_GLASSES;
 export const MIN_WATER_GOAL_GLASSES = 6;
 export const MAX_WATER_GOAL_GLASSES = 12;
 export const MAX_DAILY_WATER_GLASSES = 16;

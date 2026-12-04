@@ -8,3 +8,11 @@
 - **Console / XSS audit**: Searched `src/` for `console.*` and `dangerouslySetInnerHTML`. Confirmed zero `dangerouslySetInnerHTML` usage in code. Guarded catch-block `console.error` calls across UI pages and `DoctorVisitModal.jsx` with `import.meta.env.DEV` logging `err?.code || 'unknown'` instead of raw error objects that might include user paths/dates in production.
 - **Verification**: `npm test` passed (`38` test files, `465` tests); `npm run build` passed (`24.02s`).
 - **Not verified**: Live browser console / runtime Firebase calls (static code audit & Vitest only).
+
+## Phase B: Remaining V2 features (no new dependencies)
+- **Status**: Done
+- **Water goal progress (`WATER_GOAL_GLASSES = 8`)**: Exported `WATER_GOAL_GLASSES = 8` from `src/data/symptoms.js` and linked it to `DEFAULT_WATER_GOAL_GLASSES` in `src/utils/hydrationHelpers.js`. Added explicit `"Today X of 8 glasses"` progress text in `src/components/WaterTrackerCard.jsx` (Daily Log & Dashboard) and a `"Today X of 8 glasses logged"` summary banner in `src/components/RecentLogsCard.jsx`.
+- **History page & cycle constants**: Exported `MIN_TYPICAL_CYCLE_DAYS = 21` and `MAX_TYPICAL_CYCLE_DAYS = 38` from `src/utils/cycleCalculator.js` and reused them in `src/utils/historyHelpers.js`. Updated `buildCycleLengthSeries` and `src/components/CycleLengthChart.jsx` to show up to the last `12` completed cycles with a shaded `21–38` day band, `aria-label` on `<svg>`, and a readable text summary underneath. Added `buildPastCyclesList` and `buildThirtyDaySummary` in `src/utils/historyHelpers.js` and rendered both Past Cycles (start date, cycle length, period length) and conditional 30-day average pain/water summary cards in `src/pages/History.jsx`.
+- **Irregular cycle notice & tests**: Verified `IrregularCycleAlert` already renders on `Dashboard.jsx` and `History.jsx` smoke tests cover realistic, empty, and partial data in `src/pages/pagesSmoke.test.jsx`. Added new unit tests in `src/utils/historyHelpers.test.js` and `src/components/WaterTrackerCard.test.jsx`.
+- **Verification**: `npm test` passed (`38` test files, `470` tests); `npm run build` passed (`17.65s`).
+- **Not verified**: Visual browser rendering at `360px` / screen-reader manual walkthrough (Vitest jsdom & Vite build verified).

@@ -6,6 +6,9 @@ import {
   subLocalDays,
 } from './dateHelpers.js';
 
+export const MIN_TYPICAL_CYCLE_DAYS = 21;
+export const MAX_TYPICAL_CYCLE_DAYS = 38;
+
 /**
  * Calculates the predicted start date of the next period.
  * Formula: nextPeriodDate = lastPeriodStart + cycleLength days.
@@ -159,8 +162,8 @@ export function detectIrregularCycle(cycleInput) {
   const spread = validLengths.length >= 2 ? maxLen - minLen : 0;
 
   // 1. Check boundary rule (< 21 or > 38 days)
-  const tooShort = validLengths.some((l) => l < 21);
-  const tooLong = validLengths.some((l) => l > 38);
+  const tooShort = validLengths.some((l) => l < MIN_TYPICAL_CYCLE_DAYS);
+  const tooLong = validLengths.some((l) => l > MAX_TYPICAL_CYCLE_DAYS);
 
   if (tooShort || tooLong) {
     return {

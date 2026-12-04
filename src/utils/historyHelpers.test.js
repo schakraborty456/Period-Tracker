@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   buildMonthlyCalendarGrid,
   buildCycleLengthSeries,
+  buildPastCyclesList,
+  buildThirtyDaySummary,
   MIN_NORMAL_CYCLE_DAYS,
   MAX_NORMAL_CYCLE_DAYS,
 } from './historyHelpers.js';
@@ -135,6 +137,73 @@ describe('historyHelpers (Task 6.2)', () => {
       expect(series.minLength).toBe(19);
       expect(series.maxLength).toBe(40);
       expect(series.averageLength).toBe(Math.round((19 + 40 + 28) / 3));
+    });
+
+    it('defaults to returning up to the last 12 completed cycles', () => {
+      const fourteenStarts = [];
+      for (let i = 0; i < 14; i += 1) {
+        const month = String(i + 1).padStart(2, '0');
+        const year = i < 12 ? 2025 : 2026;
+        const m = i < 12 ? month : String(i - 11).padStart(2, '0');
+        fourteenStarts.push({ startDate: `${year}-${m}-01` });
+      }
+      const series = buildCycleLengthSeries(fourteenStarts);
+      expect(series.cycles).toHaveLength(12);
+    });
+  });
+
+  describe('buildPastCyclesList', () => {
+    it('returns newest-first cycles with cycle length and period length', () => {
+      const periods = [
+        { id: 'p1', startDate: '2026-01-01', endDate: '2026-01-05' },
+        { id: 'p2', startDate: '2026-01-29', periodLength: 6 },
+      ];
+      const list = buildPastCyclesList(periods, 5);
+      expect(list).toHaveLength(2);
+      expect(list[0]).toMatchObject({
+        id: 'p2',
+        startDate: '2026-01-29',
+        cycleLength: null,
+        periodLength: 6,
+        isCurrent: true,
+      });
+      expect(list[1]).toMatchObject({
+        id: 'p1',
+        startDate: '2026-01-01',
+        cycleLength: 28,
+        periodLength: 5,
+        isCurrent: false,
+      });
+    });
+
+    it('returns empty array when no periods exist', () => {
+      expect(buildPastCyclesList([])).toEqual([]);
+    });
+  });
+
+  describe('buildThirtyDaySummary', () => {
+    it('returns null when no logs or no pain/water values exist in the last 30 days', () => {
+      expect(buildThirtyDaySummary([], '2026-05-30')).toBeNull();
+      expect(
+        buildThirtyDaySummary([{ date: '2026-04-01', painScore: 5, waterGlasses: 6 }], '2026-05-30')
+      ).toBeNull();
+    });
+
+    it('computes 30-day average pain score and average water glasses', () => {
+      const logs = [
+        { date: '2026-05-29', painScore: 4, waterGlasses: 8 },
+        { date: '2026-05-20', painScore: 6, waterGlasses: 6 },
+        { date: '2026-05-15', painScore: null, waterGlasses: 7 },
+        { date: '2026-04-01', painScore: 10, waterGlasses: 2 }, // outside 30-day window
+      ];
+      const summary = buildThirtyDaySummary(logs, '2026-05-30');
+      expect(summary).toEqual({
+        daysLogged: 3,
+        avgPainScore: 5,
+        painLogCount: 2,
+        avgWaterGlasses: 7,
+        waterLogCount: 3,
+      });
     });
   });
 });
